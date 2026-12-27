@@ -454,3 +454,27 @@ html,body{overflow-x:clip}
 .c-it .ft{overflow:hidden}
 .f-info{position:relative;z-index:1;background:var(--bg)}
 @media (max-width:900px){ .f-foto{border-radius:24px 24px 0 0} }
+
+/* =====================================================================
+   Celular: portada sin degradado ni etiqueta, y ventanas que no tapan todo
+   ===================================================================== */
+@media (max-width:900px){
+  .h-media::after{content:none}
+  .h-zona .h-nombre{display:none}
+  .h-media{margin-bottom:24px}
+}
+@media (max-width:760px){
+  /* ficha: tarjeta centrada con margen, la página se ve alrededor */
+  .capa{padding:16px;place-items:center}
+  .ficha{width:100%;max-height:min(86dvh,720px);border-radius:24px;animation:sube .25s}
+  .f-foto{aspect-ratio:auto;height:min(38dvh,320px);border-radius:24px 24px 0 0}
+  .f-info{padding:18px 18px 20px;gap:12px}
+  .f-info h2{font-size:23px;padding-right:0}
+  .f-precio{font-size:20px}
+  .f-precio.consultar{font-size:15.5px}
+  .f-info .btn-pri,.f-info .btn-borde{height:46px}
+  .cerrar{top:10px;right:10px;width:40px;height:40px}
+  /* bolsa: panel lateral que deja ver un borde de la página */
+  .capa.lado{padding:0}
+  .carro{width:min(88vw,420px);border-radius:22px 0 0 22px}
+}
