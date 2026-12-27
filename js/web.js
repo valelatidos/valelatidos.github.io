@@ -3,7 +3,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
 import { getFirestore, collection, doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { CONFIG } from "./config.js?v=10";
+import { CONFIG } from "./config.js?v=11";
 
 const db = getFirestore(initializeApp(firebaseConfig));
 const $ = (id) => document.getElementById(id);
@@ -96,7 +96,7 @@ function galeriaPortada() {
   const viewer = $("viewer360"), img = $("viewer360-img"), gal = $("galeria"), nom = $("viewer-nombre");
   const etq = $("viewer360-angle"), spin = $("spin-360"), dots = $("frame-dots");
   const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const L = COL.length ? COL : [{ nombre: P.producto || "", foto: P.foto }];
+  const L = [{ nombre: P.producto || "", foto: P.foto }]; // solo la pieza destacada, sin giro
   viewer.classList.add("modo-galeria");
   gal.hidden = L.length < 2; nom.hidden = false;
   gal.innerHTML = L.map((c, i) => `<button class="g-th" role="radio" data-g="${i}" aria-label="${esc(c.nombre)}"><img src="${esc(c.foto)}" alt="" loading="lazy"></button>`).join("");

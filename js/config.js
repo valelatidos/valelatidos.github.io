@@ -36,16 +36,7 @@ export const CONFIG = {
   // a img/coleccion/ y agregá una línea. Si la pieza está cargada en la app y subida a la web,
   // al tocarla se abre el catálogo; si no, abre una consulta por WhatsApp.
   coleccion: [
-    { nombre: "Neceser Hojas",        foto: "img/coleccion/bolso-hojas.jpg",
-      // Vistas para girar la pieza en la portada (en orden, dando la vuelta). Con 12 o más
-      // fotos el giro se ve continuo y muestra grados; con pocas, muestra el nombre de cada vista.
-      inicio: 1,
-      vistas: [
-        { foto: "img/vistas/neceser-hojas/1-frente.webp",        nombre: "Frente" },
-        { foto: "img/vistas/neceser-hojas/2-tres-cuartos.webp",  nombre: "Tres cuartos" },
-        { foto: "img/vistas/neceser-hojas/3-costado.webp",       nombre: "Costado" },
-        { foto: "img/vistas/neceser-hojas/4-desde-arriba.webp",  nombre: "Desde arriba" }
-      ] },
+    { nombre: "Neceser Hojas",        foto: "img/coleccion/bolso-hojas.jpg" },
     { nombre: "Neceser Rosa viejo",   foto: "img/coleccion/neceser-rosa.jpg" },
     { nombre: "Neceser Arcos",        foto: "img/coleccion/neceser-arcos.jpg" },
     { nombre: "Cartuchera Rosa",      foto: "img/coleccion/cartuchera-rosa.jpg" },
