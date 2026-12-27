@@ -183,6 +183,10 @@ let tQ = 0;
 $("q").addEventListener("input", () => { clearTimeout(tQ); tQ = setTimeout(() => { S.q = $("q").value; pintarGrilla(); }, 150); });
 $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
 $("orden").onchange = () => { S.orden = $("orden").value; pintarGrilla(); };
+let tQc = 0;
+$("qCab").addEventListener("input", () => { clearTimeout(tQc); tQc = setTimeout(() => { $("q").value = $("qCab").value; S.q = $("qCab").value; pintarGrilla(); }, 150); });
+$("qCab").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("qCab").blur(); $("productos").scrollIntoView(); } });
+$("q").addEventListener("input", () => { $("qCab").value = $("q").value; });
 $("btnBuscar").onclick = () => { $("productos").scrollIntoView(); setTimeout(() => $("q").focus({ preventScroll: true }), 350); };
 
 /* ---------------- Ficha de producto ---------------- */
@@ -244,7 +248,7 @@ function lineas() {
 function pintarCarro() {
   const L = cargado ? lineas() : [];
   const n = (cargado ? L : carro).reduce((a, l) => a + l.q, 0);
-  $("cuenta").hidden = !n; $("cuenta").textContent = n; $("cuentaTxt").textContent = n;
+  $("cuenta").hidden = !n; $("cuenta").textContent = n;
   $("btnCarro").setAttribute("aria-label", n ? `Ver mi pedido, ${n} ${n === 1 ? "producto" : "productos"}` : "Ver mi pedido");
   if (!L.length) {
     $("cLista").innerHTML = '<div class="c-vacio"><b>Tu pedido está vacío</b>Elegí productos del catálogo y aparecen acá.</div>';
