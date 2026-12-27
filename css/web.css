@@ -440,3 +440,11 @@ html,body{overflow-x:clip}
 /* mientras se ve la portada, el botón de WhatsApp se esconde para no tapar los botones ni el borde de la foto */
 .wa-flot{transition:opacity .25s,transform .25s}
 .en-hero .wa-flot{opacity:0;transform:scale(.85);pointer-events:none}
+
+/* Zoom breve al pasar el mouse por los artículos. Usa "scale" (no "transform"),
+   así se suma al encuadre de cada foto que viene de la app en vez de pisarlo. */
+.p-foto img,.cat-img img,.cr-foto img{transition:scale .45s cubic-bezier(.2,.7,.2,1),filter .3s}
+.prod:hover .p-foto img,.cat:hover .cat-img img,.cr-pz:hover .cr-foto img{transform:none} /* anula el zoom viejo; el encuadre en línea se mantiene */
+.prod:hover .p-foto img:not(.baja),.prod:focus-visible .p-foto img:not(.baja){scale:1.07}
+.cat:hover .cat-img img,.cat:focus-visible .cat-img img{scale:1.06}
+.cr-pz:not(.sin-link):hover .cr-foto img{scale:1.05;transform:none}
