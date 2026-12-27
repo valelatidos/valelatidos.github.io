@@ -3,7 +3,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
 import { getFirestore, collection, doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { CONFIG } from "./config.js?v=13";
+import { CONFIG } from "./config.js?v=14";
 
 const db = getFirestore(initializeApp(firebaseConfig));
 const $ = (id) => document.getElementById(id);
@@ -46,7 +46,7 @@ const ts = (p) => { const a = p.actualizado; const n = a?.seconds ?? (a?.toMilli
 onSnapshot(collection(db, "catalogo"), (snap) => {
   productos = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((p) => (p.variantes || []).length);
   cargado = true;
-  pintarCats(); pintarCurada(); pintarChips(); pintarGrilla(); pintarCarro();
+  pintarCats(); pintarChips(); pintarGrilla(); pintarCarro();
 }, () => {
   cargado = true;
   $("grilla").innerHTML = '<div class="vacio"><b>No pudimos cargar los productos</b>Revisá tu conexión y volvé a abrir la página.</div>';
@@ -62,27 +62,28 @@ function pintarPortada() {
 }
 
 /* ---------------- Hecho por Vale (colección de piezas de tela) ---------------- */
-const COL = (CONFIG.coleccion || []).filter((c) => c.foto);
-function pintarCurada() {
-  $("creaciones").hidden = !COL.length;
-  if (!COL.length) return;
-  const n = Math.min(COL.length, 8);
-  $("curada").className = "curada col";
-  $("curada").innerHTML = COL.slice(0, n).map((c, i) => `
-    <button class="pieza${i === 0 ? " grande" : ""}" data-c="${i}" aria-label="${esc(c.nombre)}">
-      <img src="${esc(c.foto)}" alt="${esc(c.nombre)}" loading="${i < 3 ? "eager" : "lazy"}" decoding="async">
-      <span class="pz-txt"><small>Hecho por Vale</small><b>${esc(c.nombre)}</b></span>
-      <span class="p-vista" aria-hidden="true">Consultar</span>
+const CR = CONFIG.creaciones || {};
+const PZ = (CR.piezas || []).filter((p) => p.foto);
+function pintarCreaciones() {
+  $("crEtq").textContent = CR.etiqueta || ""; $("tCr").textContent = CR.titulo || "Creaciones del Autor";
+  $("crLead").textContent = CR.lead || ""; $("crTexto").textContent = CR.texto || "";
+  $("crBtn").innerHTML = `${esc(CR.boton || "Conocer el proceso")} <span aria-hidden="true">→</span>`;
+  $("crBtn").href = CR.enlace || `https://instagram.com/${encodeURIComponent(CONFIG.instagram || "valelatidos")}`;
+  $("crBtn").hidden = !CR.boton;
+  $("crPuntos").innerHTML = (CR.puntos || []).map((t) => `<li>${esc(t)}</li>`).join("");
+  $("crGaleria").innerHTML = PZ.slice(0, 3).map((p, i) => `
+    <button class="cr-pz${i === 0 ? " grande" : ""}" data-pz="${i}" aria-label="${esc(p.titulo || p.nombre)}">
+      <span class="cr-foto"${p.fondo ? ` style="background:${esc(p.fondo)}"` : ""}><img src="${esc(p.foto)}" alt="" loading="${i === 0 ? "eager" : "lazy"}" decoding="async"></span>
+      <span class="cr-pie"><span><b>${esc(p.titulo || p.nombre)}</b>${p.detalle ? `<small>${esc(p.detalle)}</small>` : ""}</span>${p.sello ? `<em>${esc(p.sello)}</em>` : ""}</span>
     </button>`).join("");
 }
 // Si la pieza está en el catálogo, abre su ficha; si no, consulta por WhatsApp.
-$("curada").onclick = (e) => {
-  const b = e.target.closest("[data-c]"); if (!b) return;
-  const c = COL[+b.dataset.c], q = norm(c.nombre);
-  const p = productos.find((x) => norm(x.nombre) === q) || productos.find((x) => esPropia(x) && norm(x.nombre).includes(q));
-  if (p) abrirFicha(p.id); else window.open(linkWa(`¡Hola! Quería consultar por ${c.nombre}.`), "_blank", "noopener");
+$("crGaleria").onclick = (e) => {
+  const b = e.target.closest("[data-pz]"); if (!b) return;
+  const c = PZ[+b.dataset.pz], q = norm(c.nombre || c.titulo);
+  const p = productos.find((x) => norm(x.nombre) === q);
+  if (p) abrirFicha(p.id); else window.open(linkWa(`¡Hola! Quería consultar por ${c.nombre || c.titulo}.`), "_blank", "noopener");
 };
-$("verTelas").onclick = () => { S.cat = (CONFIG.propias || [])[0] || ""; pintarChips(); pintarGrilla(); };
 
 /* ---------------- Categorías ---------------- */
 function categorias() {
@@ -305,4 +306,4 @@ $("lnkIg").href = `https://instagram.com/${encodeURIComponent(CONFIG.instagram |
 $("lugares").textContent = CONFIG.lugares || "";
 $("anio").textContent = new Date().getFullYear();
 
-pintarPortada(); pintarCurada(); pintarCats(); pintarGrilla(); pintarCarro();
+pintarPortada(); pintarCreaciones(); pintarCats(); pintarGrilla(); pintarCarro();

@@ -13,7 +13,7 @@
 <meta property="og:image" content="img/coleccion/bolso-hojas.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/web.css?v=22">
+<link rel="stylesheet" href="css/web.css?v=23">
 </head>
 <body>
 <a class="saltar" href="#productos">Ir a los productos</a>
@@ -51,12 +51,18 @@
   </section>
 
   <!-- Telas: producción propia -->
-  <section class="sec telas" id="creaciones" aria-labelledby="tTelas" hidden>
-    <div class="sec-cab">
-      <div><p class="kicker">Creaciones del Autor</p><h2 id="tTelas">Hecho por <em>Vale</em></h2><p class="sec-sub">Neceseres, cartucheras, bolsos y mochilas cosidos en Villa Ocampo, Santa Fe.</p></div>
-      <a class="lnk" href="#productos" id="verTelas">Ver en el catálogo</a>
+  <section class="cr" id="creaciones" aria-labelledby="tCr">
+    <div class="cr-in">
+      <div class="cr-txt">
+        <p class="vl-eyebrow" id="crEtq"></p>
+        <h2 id="tCr"></h2>
+        <p class="cr-lead" id="crLead"></p>
+        <p class="cr-p" id="crTexto"></p>
+        <a class="btn-explorar" id="crBtn" target="_blank" rel="noopener"></a>
+        <ul class="cr-puntos" id="crPuntos"></ul>
+      </div>
+      <div class="cr-galeria" id="crGaleria"></div>
     </div>
-    <div class="curada" id="curada"></div>
   </section>
 
   <!-- Categorías -->
@@ -162,6 +168,6 @@
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
-<script type="module" src="js/web.js?v=15"></script>
+<script type="module" src="js/web.js?v=16"></script>
 </body>
 </html>

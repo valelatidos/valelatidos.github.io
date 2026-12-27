@@ -22,19 +22,25 @@ export const CONFIG = {
     alt: "Neceser de lienzo estampado con hojas, Vale Latidos"
   },
 
-  // Colección (sección "Hecho por Vale"): fotos de las piezas. Para sumar una, subí la foto
-  // a img/coleccion/ y agregá una línea. Si la pieza está cargada en la app y subida a la web,
-  // al tocarla se abre el catálogo; si no, abre una consulta por WhatsApp.
-  coleccion: [
-    { nombre: "Neceser Hojas",        foto: "img/coleccion/bolso-hojas.jpg" },
-    { nombre: "Neceser Rosa viejo",   foto: "img/coleccion/neceser-rosa.jpg" },
-    { nombre: "Neceser Arcos",        foto: "img/coleccion/neceser-arcos.jpg" },
-    { nombre: "Cartuchera Rosa",      foto: "img/coleccion/cartuchera-rosa.jpg" },
-    { nombre: "Mochila Oliva",        foto: "img/coleccion/mochila-oliva.jpg" },
-    { nombre: "Neceser Celeste",      foto: "img/coleccion/neceser-celeste.jpg" },
-    { nombre: "Cartuchera Gris",      foto: "img/coleccion/cartuchera-gris.jpg" },
-    { nombre: "Neceser Durazno",      foto: "img/coleccion/neceser-durazno.jpg" }
-  ],
+  // Sección "Creaciones del Autor": texto a la izquierda y tres fotos a la derecha
+  // (la primera grande). Para cambiar una foto, subila a img/ y cambiá "foto".
+  // Si "nombre" coincide con un producto de la app subido a la web, al tocarla se abre su ficha;
+  // si no, abre una consulta por WhatsApp.
+  creaciones: {
+    etiqueta: "EL OFICIO Y EL DETALLE",
+    titulo: "Creaciones del Autor",
+    lead: "Piezas de autor numeradas, confeccionadas a mano en pequeñas tiradas con textiles ilustrados.",
+    texto: "Cada creación nace de una ilustración propia, estampada sobre lonas de algodón natural y confeccionada con cuidado artesanal. Ediciones únicas concebidas para perdurar en el día a día.",
+    boton: "Conocer el proceso",
+    enlace: "https://instagram.com/valelatidos",
+    puntos: ["Confección 100% artesanal", "Materiales nobles y duraderos", "Series limitadas y numeradas"],
+    piezas: [
+      { nombre: "Neceser Hojas", titulo: "Edición N° 01 · Neceser Hojas", detalle: "Lienzo de algodón y herrajes de bronce", sello: "Edición de Autor", foto: "img/coleccion/bolso-hojas.jpg" },
+      { nombre: "Neceser Arcos", titulo: "Neceser Arcos · Serie Limitada", foto: "img/coleccion/neceser-arcos.jpg" },
+      { nombre: "Mochila Oliva", titulo: "Mochila Lienzo Olive · Serie Limitada", foto: "img/coleccion/mochila-oliva.jpg", fondo: "#F6F6F8" }
+    ]
+  },
+
 
   // Categorías de producción propia: sus productos llevan la etiqueta "Producción propia"
   // y aparecen en la sección "Telas de autor".
