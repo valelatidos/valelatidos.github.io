@@ -16,13 +16,24 @@ export const CONFIG = {
   portada: {
     etiqueta: "HECHO A MANO · EDICIÓN LIMITADA",
     titulo: "Piezas textiles que acompañan tu cotidiano.",
+    texto: "Neceseres, cartucheras, bolsos y mochilas que Vale diseña y confecciona en Villa Ocampo, Santa Fe.",
     boton: "Explorar colección",
+    boton2: "Ver catálogo",
+    sellos: ["Hecho a mano", "Tiradas cortas", "Pedidos por WhatsApp"],
     // Pieza destacada en el recuadro de la derecha. Si "nombre" coincide con un producto
     // de la app subido a la web, al tocarla se abre su ficha; si no, consulta por WhatsApp.
     nombre: "Neceser Hojas",
     foto: "img/coleccion/bolso-hojas.jpg",
     alt: "Neceser de lienzo estampado con hojas, Vale Latidos"
   },
+
+  // Franja de beneficios debajo de la portada. Íconos: aguja, chat, caja, corazon.
+  ventajas: [
+    { icono: "aguja",   titulo: "Hecho a mano",        texto: "Confeccionado por Vale en Villa Ocampo" },
+    { icono: "corazon", titulo: "Tiradas cortas",      texto: "Pocas unidades de cada modelo" },
+    { icono: "chat",    titulo: "Pedidos por WhatsApp", texto: "Te respondemos personalmente" },
+    { icono: "caja",    titulo: "Pago y entrega",      texto: "Los coordinamos con vos" }
+  ],
 
   // Sección "Creaciones del Autor": texto a la izquierda y tres fotos a la derecha
   // (la primera grande). Para cambiar una foto, subila a img/ y cambiá "foto".

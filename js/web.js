@@ -3,7 +3,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
 import { getFirestore, collection, doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { CONFIG } from "./config.js?v=16";
+import { CONFIG } from "./config.js?v=17";
 
 const db = getFirestore(initializeApp(firebaseConfig));
 const $ = (id) => document.getElementById(id);
@@ -53,10 +53,20 @@ onSnapshot(collection(db, "catalogo"), (snap) => {
 });
 
 /* ---------------- Portada ---------------- */
+const ICO = {
+  aguja: '<svg viewBox="0 0 24 24"><path d="M5 19 19 5"/><path d="M16 4a2 2 0 1 1 4 4"/><path d="M4 20c3-1 5-3 6-6"/></svg>',
+  chat: '<svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.7L4 20Z"/></svg>',
+  caja: '<svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+  corazon: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>'
+};
 const P = CONFIG.portada || {};
 function pintarPortada() {
   $("hEtq").textContent = P.etiqueta || ""; $("hTit").textContent = P.titulo || "Vale Latidos";
   $("hBtn").firstChild.textContent = (P.boton || "Explorar colección") + " ";
+  $("hLead").textContent = P.texto || ""; $("hLead").hidden = !P.texto;
+  $("hBtn2").textContent = P.boton2 || "Ver catálogo"; $("hBtn2").hidden = !P.boton2;
+  $("hSellos").innerHTML = (P.sellos || []).map((t) => `<li>${esc(t)}</li>`).join("");
+  $("ventajas").innerHTML = (CONFIG.ventajas || []).map((v) => `<li><span class="v-ic" aria-hidden="true">${ICO[v.icono] || ICO.corazon}</span><div><b>${esc(v.titulo)}</b><small>${esc(v.texto)}</small></div></li>`).join("");
   if (P.foto) $("hImg").src = P.foto;
   $("hImg").alt = P.alt || "Pieza de tela hecha por Vale Latidos";
   $("hNombre").textContent = P.nombre || ""; $("hNombre").hidden = !P.nombre;
@@ -106,39 +116,14 @@ function fotoDeCat(nombre) {
   return p ? `<img class="baja" src="${p.imagen.thumb}" data-id="${esc(p.id)}" alt="" style="${pos(p.imagen)}">` : "";
 }
 function pintarCats() {
-  requestAnimationFrame(() => flechasCats());
-  let L = categorias();
-  // Se muestran todas las categorías de la tienda; las que todavía no tienen productos en la web dicen "Próximamente".
+  const L = categorias();
   $("cats").innerHTML = L.map((c) => `
-    <button class="cat" data-cat="${esc(c.nombre)}" style="--c:${esc(c.color || "#E8A592")}">
-      <div class="cat-mar"><div class="cat-img"><span class="sin">${esc(c.nombre.charAt(0))}</span>${c.imagen ? `<img src="${esc(c.imagen)}" alt="" loading="lazy" onerror="this.remove()">` : fotoDeCat(c.nombre)}</div></div>
-      <div class="cat-pie"><div><h3>${esc(c.nombre)}</h3>${c.texto ? `<small>${esc(c.texto)}</small>` : ""}${cargado ? `<small>${c.n === 1 ? "1 modelo" : c.n ? c.n + " modelos" : "Próximamente"}</small>` : ""}</div><span class="va">${icoFlecha}</span></div>
+    <button class="cat" data-cat="${esc(c.nombre)}">
+      <span class="cat-img"><span class="sin">${esc(c.nombre.charAt(0))}</span>${c.imagen ? `<img src="${esc(c.imagen)}" alt="" loading="lazy" onerror="this.remove()">` : fotoDeCat(c.nombre)}</span>
+      <span class="cat-pie"><b>${esc(c.nombre)}</b><small>${cargado ? (c.n === 1 ? "1 modelo" : c.n ? c.n + " modelos" : "Próximamente") : (c.texto || "")}</small></span>
     </button>`).join("");
   $("cats").querySelectorAll("img.baja").forEach((i) => (obs ? obs.observe(i) : cargarGrande(i)));
 }
-// Carrusel de categorías: flechas, deslizar con el dedo y avance solo cada 4 s (se pausa al tocarlo).
-const cats = $("cats");
-const paso = () => { const c = cats.querySelector(".cat"); return c ? c.getBoundingClientRect().width + parseFloat(getComputedStyle(cats).columnGap || 0) : 300; };
-const alFinal = () => cats.scrollLeft + cats.clientWidth >= cats.scrollWidth - 8;
-function moverCats(dir) {
-  if (dir > 0 && alFinal()) cats.scrollTo({ left: 0 });
-  else if (dir < 0 && cats.scrollLeft <= 8) cats.scrollTo({ left: cats.scrollWidth });
-  else cats.scrollBy({ left: dir * paso() });
-}
-function flechasCats() { const hay = cats.scrollWidth > cats.clientWidth + 8; $("cAnt").hidden = $("cSig").hidden = !hay; }
-$("cAnt").onclick = () => { moverCats(-1); pausaCats(); };
-$("cSig").onclick = () => { moverCats(1); pausaCats(); };
-let tCats = 0, pausaHasta = 0;
-const pausaCats = (ms = 8000) => { pausaHasta = Date.now() + ms; };
-if (!matchMedia("(prefers-reduced-motion: reduce)").matches) tCats = setInterval(() => {
-  if (Date.now() < pausaHasta || document.hidden || !(cats.scrollWidth > cats.clientWidth + 8)) return;
-  const r = cats.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
-  moverCats(1);
-}, 4000);
-for (const ev of ["pointerdown", "touchstart", "wheel", "focusin"]) cats.addEventListener(ev, () => pausaCats(), { passive: true });
-cats.addEventListener("mouseenter", () => pausaCats(60 * 60 * 1000));
-cats.addEventListener("mouseleave", () => pausaCats(2000));
-addEventListener("resize", flechasCats);
 $("cats").onclick = (e) => { const b = e.target.closest("[data-cat]"); if (!b) return; elegirCat(b.dataset.cat); $("productos").scrollIntoView(); };
 
 /* ---------------- Filtros y grilla ---------------- */
