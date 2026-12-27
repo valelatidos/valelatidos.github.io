@@ -335,3 +335,17 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
   .f-info h2{font-size:24px;padding-right:0}
   .pie-in{grid-template-columns:1fr 1fr;gap:28px;padding-top:48px}
 }
+
+/* Portada con contraste: panel coral a la derecha y la foto en un marco blanco */
+.vl-hero{background:var(--bg)}
+.vl-hero::before{content:"";position:absolute;top:0;right:0;bottom:0;width:44%;
+  background:radial-gradient(80% 60% at 30% 30%,rgb(255 255 255/.18),transparent 60%),linear-gradient(160deg,#E7A897 0%,#D48C78 55%,#C47C68 100%);
+  border-bottom-left-radius:64px}
+.vl-hero h1{color:var(--ink)}
+.vl-hero .eyebrow{color:var(--accent-2)}
+.h-card{background:#fff;border:0;padding:12px;box-shadow:0 40px 80px -40px rgb(80 40 30/.55)}
+.h-acc{gap:14px}
+@media (max-width:900px){
+  .vl-hero::before{top:0;left:0;right:0;bottom:auto;width:auto;height:min(92vw,560px);border-radius:0 0 40px 40px}
+}
+@media (max-width:560px){ .h-acc{flex-direction:column;align-items:stretch} .h-acc>*{width:100%} }

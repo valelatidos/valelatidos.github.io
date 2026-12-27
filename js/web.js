@@ -53,20 +53,13 @@ onSnapshot(collection(db, "catalogo"), (snap) => {
 });
 
 /* ---------------- Portada ---------------- */
-const ICO = {
-  aguja: '<svg viewBox="0 0 24 24"><path d="M5 19 19 5"/><path d="M16 4a2 2 0 1 1 4 4"/><path d="M4 20c3-1 5-3 6-6"/></svg>',
-  chat: '<svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.7L4 20Z"/></svg>',
-  caja: '<svg viewBox="0 0 24 24"><path d="M3 8l9-5 9 5v8l-9 5-9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
-  corazon: '<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg>'
-};
 const P = CONFIG.portada || {};
 function pintarPortada() {
   $("hEtq").textContent = P.etiqueta || ""; $("hTit").textContent = P.titulo || "Vale Latidos";
   $("hBtn").firstChild.textContent = (P.boton || "Explorar colección") + " ";
   $("hLead").textContent = P.texto || ""; $("hLead").hidden = !P.texto;
   $("hBtn2").textContent = P.boton2 || "Ver catálogo"; $("hBtn2").hidden = !P.boton2;
-  $("hSellos").innerHTML = (P.sellos || []).map((t) => `<li>${esc(t)}</li>`).join("");
-  $("ventajas").innerHTML = (CONFIG.ventajas || []).map((v) => `<li><span class="v-ic" aria-hidden="true">${ICO[v.icono] || ICO.corazon}</span><div><b>${esc(v.titulo)}</b><small>${esc(v.texto)}</small></div></li>`).join("");
+
   if (P.foto) $("hImg").src = P.foto;
   $("hImg").alt = P.alt || "Pieza de tela hecha por Vale Latidos";
   $("hNombre").textContent = P.nombre || ""; $("hNombre").hidden = !P.nombre;
