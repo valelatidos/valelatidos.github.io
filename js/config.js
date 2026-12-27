@@ -19,11 +19,14 @@ export const CONFIG = {
     texto: "Neceseres, cartucheras, bolsos y mochilas que Vale diseña y confecciona en Villa Ocampo, Santa Fe.",
     boton: "Explorar colección",
     boton2: "Ver catálogo",
-    // Pieza destacada en el recuadro de la derecha. Si "nombre" coincide con un producto
-    // de la app subido a la web, al tocarla se abre su ficha; si no, consulta por WhatsApp.
-    nombre: "Neceser Hojas",
-    foto: "img/coleccion/bolso-hojas.jpg",
-    alt: "Neceser de lienzo estampado con hojas, Vale Latidos"
+    // Foto de fondo de la portada (horizontal, 1344 x 756) y la pieza que se compra al tocarla.
+    // "zona" es el lugar de la pieza en la foto, en % (izquierda, arriba, ancho, alto).
+    // "foco" es el punto que siempre queda a la vista en pantallas angostas (celular).
+    nombre: "Neceser Arcos",
+    foto: "img/hero-neceser-arcos.webp",
+    alt: "Mujer sosteniendo un neceser Vale Latidos con estampa de arcos",
+    zona: { x: 48, y: 45, w: 27.5, h: 28 },
+    foco: { x: 64, y: 55 }
   },
 
   // Sección "Creaciones del Autor": texto a la izquierda y tres fotos a la derecha

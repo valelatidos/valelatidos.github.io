@@ -3,7 +3,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
 import { getFirestore, collection, doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { CONFIG } from "./config.js?v=18";
+import { CONFIG } from "./config.js?v=19";
 
 const db = getFirestore(initializeApp(firebaseConfig));
 const $ = (id) => document.getElementById(id);
@@ -80,10 +80,29 @@ function pintarPortada() {
   if (P.foto) $("hImg").src = P.foto;
   $("hImg").alt = P.alt || "Pieza de tela hecha por Vale Latidos";
   $("hNombre").textContent = P.nombre || ""; $("hNombre").hidden = !P.nombre;
-  $("hCard").setAttribute("aria-label", P.nombre || "Pieza destacada");
-  $("hCard").onclick = () => {
-    abrirPieza(P.nombre);
+  $("hCard").setAttribute("aria-label", `Ver ${P.nombre || "la pieza"} y comprarla`);
+  // Zona tocable sobre la pieza (en % de la foto)
+  const Z = P.zona || { x: 48, y: 45, w: 27.5, h: 28 }, zona = $("hCard"), lz = $("hLienzo");
+  Object.assign(zona.style, { left: Z.x + "%", top: Z.y + "%", width: Z.w + "%", height: Z.h + "%" });
+  lz.style.transformOrigin = `${Z.x + Z.w / 2}% ${Z.y + Z.h / 2}%`;
+  // Al tocar: zoom suave sobre la pieza y se abre su ficha para comprarla
+  zona.onclick = () => {
+    if (lz.classList.contains("zoom")) return;
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    lz.classList.add("zoom");
+    setTimeout(() => { abrirPieza(P.nombre); setTimeout(() => lz.classList.remove("zoom"), 400); }, quieto ? 0 : 520);
   };
+  encuadrarPortada();
+  new ResizeObserver(encuadrarPortada).observe($("hMedia"));
+}
+// La foto cubre la portada sin deformarse y siempre deja a la vista la pieza
+function encuadrarPortada() {
+  const box = $("hMedia"), lz = $("hLienzo"), W = 1344, H = 756;
+  const bw = box.clientWidth, bh = box.clientHeight; if (!bw || !bh) return;
+  const k = Math.max(bw / W, bh / H), iw = W * k, ih = H * k;
+  const fx = (P.foco?.x ?? 64) / 100, fy = (P.foco?.y ?? 55) / 100;
+  const x = Math.min(0, Math.max(bw - iw, bw / 2 - fx * iw)), y = Math.min(0, Math.max(bh - ih, bh / 2 - fy * ih));
+  Object.assign(lz.style, { width: iw + "px", height: ih + "px", left: x + "px", top: y + "px" });
 }
 
 /* ---------------- Hecho por Vale (colección de piezas de tela) ---------------- */

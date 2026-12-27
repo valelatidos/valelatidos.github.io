@@ -13,7 +13,7 @@
 <meta property="og:image" content="img/coleccion/bolso-hojas.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/web.css?v=33">
+<link rel="stylesheet" href="css/web.css?v=34">
 </head>
 <body>
 <a class="saltar" href="#productos">Ir a los productos</a>
@@ -41,6 +41,12 @@
 <main>
   <!-- Portada -->
   <section class="vl-hero" id="inicio" aria-labelledby="hTit">
+    <div class="h-media" id="hMedia">
+      <div class="h-lienzo" id="hLienzo">
+        <img id="hImg" src="img/hero-neceser-arcos.webp" alt="" fetchpriority="high" width="1344" height="756">
+        <button class="h-zona" id="hCard" type="button"><span class="h-nombre" id="hNombre"></span></button>
+      </div>
+    </div>
     <div class="h-copy">
       <p class="eyebrow" id="hEtq"></p>
       <h1 id="hTit"></h1>
@@ -50,10 +56,6 @@
         <a class="btn-explorar" href="#creaciones" id="hBtn">Explorar colección <span aria-hidden="true">→</span></a>
       </div>
     </div>
-    <button class="h-card" id="hCard" type="button">
-      <span class="h-foto"><img id="hImg" src="img/coleccion/bolso-hojas.jpg" alt="" fetchpriority="high" width="900" height="900"></span>
-      <span class="h-nombre" id="hNombre"></span>
-    </button>
   </section>
 
   <!-- Creaciones del Autor -->
@@ -181,6 +183,6 @@
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
-<script type="module" src="js/web.js?v=32"></script>
+<script type="module" src="js/web.js?v=33"></script>
 </body>
 </html>

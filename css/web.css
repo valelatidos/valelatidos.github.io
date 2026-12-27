@@ -370,3 +370,31 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
   .vl-search-box{display:none}
   #btnBuscar,#btnCarro{display:grid!important}
 }
+
+/* =====================================================================
+   Portada con foto de fondo: la pieza se toca, hace zoom y abre su ficha
+   ===================================================================== */
+.vl-hero::before{content:none}
+.vl-hero{background:#EEEAE3;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.h-media{position:absolute;inset:0;overflow:hidden;z-index:0}
+.h-media::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,rgb(244 241 236/.82) 0%,rgb(244 241 236/.5) 30%,rgb(244 241 236/0) 52%)}
+.h-lienzo{position:absolute;transition:transform .55s cubic-bezier(.3,.7,.2,1)}
+.h-lienzo img{width:100%;height:100%;display:block;object-fit:cover}
+.h-lienzo:has(.h-zona:hover){transform:scale(1.025)}
+.h-lienzo.zoom{transform:scale(1.22)!important}
+.h-zona{position:absolute;z-index:2;padding:0;border:0;background:transparent;border-radius:22px;cursor:pointer}
+.h-zona::before{content:"";position:absolute;inset:-6%;border-radius:26px;box-shadow:0 0 0 0 rgb(255 255 255/0);transition:box-shadow .3s}
+.h-zona:hover::before,.h-zona:focus-visible::before{box-shadow:0 0 0 2px rgb(255 255 255/.85)}
+.h-zona .h-nombre{position:absolute;left:50%;bottom:-46px;transform:translateX(-50%);white-space:nowrap;opacity:0;transition:opacity .25s,transform .25s;pointer-events:none}
+.h-zona:hover .h-nombre,.h-zona:focus-visible .h-nombre{opacity:1}
+.h-zona .h-nombre::after{content:" · Ver y comprar";font-weight:500;color:var(--muted)}
+.h-copy{grid-column:1}
+@media (max-width:900px){
+  .vl-hero{display:flex;flex-direction:column;align-items:stretch;background:var(--bg);padding-left:20px;padding-right:20px}
+  .h-media{position:relative;inset:auto;order:-1;height:clamp(340px,62vh,560px);margin:-84px -20px 8px}
+  .h-media::after{background:linear-gradient(180deg,rgb(250 247 242/0) 70%,var(--bg) 100%)}
+  .h-zona .h-nombre{opacity:1;bottom:-40px}
+}
+@media (max-width:760px){ .h-media{margin-top:-84px} }
+@media (min-width:901px){ .vl-hero{min-height:min(100svh,920px)} }
