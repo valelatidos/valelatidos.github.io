@@ -3,7 +3,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
 import { getFirestore, collection, doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { CONFIG } from "./config.js?v=11";
+import { CONFIG } from "./config.js?v=12";
 
 const db = getFirestore(initializeApp(firebaseConfig));
 const $ = (id) => document.getElementById(id);
@@ -270,11 +270,11 @@ function fotoDeCat(nombre) {
 function pintarCats() {
   requestAnimationFrame(() => flechasCats());
   let L = categorias();
-  if (cargado && productos.length) L = L.filter((c) => c.n > 0);
+  // Se muestran todas las categorías de la tienda; las que todavía no tienen productos en la web dicen "Próximamente".
   $("cats").innerHTML = L.map((c) => `
     <button class="cat" data-cat="${esc(c.nombre)}" style="--c:${esc(c.color || "#E8A592")}">
       <div class="cat-mar"><div class="cat-img"><span class="sin">${esc(c.nombre.charAt(0))}</span>${c.imagen ? `<img src="${esc(c.imagen)}" alt="" loading="lazy" onerror="this.remove()">` : fotoDeCat(c.nombre)}</div></div>
-      <div class="cat-pie"><div><h3>${esc(c.nombre)}</h3>${c.texto ? `<small>${esc(c.texto)}</small>` : ""}${cargado ? `<small>${c.n === 1 ? "1 modelo" : c.n + " modelos"}</small>` : ""}</div><span class="va">${icoFlecha}</span></div>
+      <div class="cat-pie"><div><h3>${esc(c.nombre)}</h3>${c.texto ? `<small>${esc(c.texto)}</small>` : ""}${cargado ? `<small>${c.n === 1 ? "1 modelo" : c.n ? c.n + " modelos" : "Próximamente"}</small>` : ""}</div><span class="va">${icoFlecha}</span></div>
     </button>`).join("");
   $("cats").querySelectorAll("img.baja").forEach((i) => (obs ? obs.observe(i) : cargarGrande(i)));
 }

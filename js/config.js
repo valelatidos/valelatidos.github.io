@@ -1,7 +1,7 @@
 // =====================================================================
 // Vale Latidos — datos de la web que se cambian a mano.
 // Para cambiar una foto: subí la imagen nueva a la carpeta img/ con el
-// MISMO nombre (por ejemplo img/cat-medias.jpg) y listo.
+// MISMO nombre (por ejemplo img/categorias/medias.jpg) y listo.
 // =====================================================================
 export const CONFIG = {
   // Número de WhatsApp para recibir los pedidos: código de país + área + número,
@@ -53,13 +53,13 @@ export const CONFIG = {
   // Categorías del inicio. "nombre" tiene que ser igual a la categoría que se
   // usa en la app (no importan mayúsculas). El orden de acá es el de la web.
   categorias: [
-    { nombre: "Telas",        texto: "Hecho por Vale",      imagen: "", color: "#923E3E" },
-    { nombre: "Individuales", texto: "Para la mesa",           imagen: "img/cat-individuales.jpg", color: "#E8A592" },
-    { nombre: "Medias",       texto: "Diseños que se notan",   imagen: "img/cat-medias.jpg",       color: "#4A5D68" },
-    { nombre: "Mantas",       texto: "Para abrigarse",         imagen: "", color: "#C98B9B" },
-    { nombre: "Cuellitos",    texto: "Abrigan y combinan",     imagen: "", color: "#8FA9A0" },
-    { nombre: "Escarapelas",  texto: "Fechas patrias",         imagen: "", color: "#6F8FB8" },
-    { nombre: "Accesorios",   texto: "Detalles que suman",     imagen: "", color: "#D9B44A" },
-    { nombre: "Lencería",     texto: "Para todos los días",    imagen: "", color: "#B98A8A" }
+    { nombre: "Telas",        texto: "Hecho por Vale",        imagen: "img/categorias/telas.jpg",        color: "#923E3E" },
+    { nombre: "Individuales", texto: "Para la mesa",          imagen: "img/categorias/individuales.jpg", color: "#E8A592" },
+    { nombre: "Medias",       texto: "Diseños que se notan",  imagen: "img/categorias/medias.jpg",       color: "#4A5D68" },
+    { nombre: "Mantas",       texto: "Para abrigarse",        imagen: "img/categorias/mantas.jpg",       color: "#C98B9B" },
+    { nombre: "Cuellitos",    texto: "Abrigan y combinan",    imagen: "img/categorias/cuellitos.jpg",    color: "#8FA9A0" },
+    { nombre: "Escarapelas",  texto: "Fechas patrias",        imagen: "img/categorias/escarapelas.jpg",  color: "#6F8FB8" },
+    { nombre: "Accesorios",   texto: "Detalles que suman",    imagen: "img/categorias/accesorios.jpg",   color: "#D9B44A" },
+    { nombre: "Lencería",     texto: "Para todos los días",   imagen: "img/categorias/lenceria.jpg",     color: "#B98A8A" }
   ]
 };
