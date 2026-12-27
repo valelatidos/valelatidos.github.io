@@ -53,6 +53,8 @@ onSnapshot(collection(db, "catalogo"), (snap) => {
 });
 
 /* ---------------- Portada ---------------- */
+// El botón flotante de WhatsApp aparece recién al bajar de la portada.
+if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => document.body.classList.toggle("en-hero", e.intersectionRatio > 0.35), { threshold: [0, 0.35, 1] }).observe(document.getElementById("inicio"));
 // Busca el producto de la app que corresponde a una pieza: nombre igual, después uno que
 // tenga todas sus palabras y, si no, uno que empiece igual (por ejemplo "Mochila …").
 function productoPorNombre(nombre) {
@@ -118,7 +120,7 @@ function pintarCreaciones() {
   $("crGaleria").innerHTML = PZ.slice(0, 3).map((p, i) => `
     <${p.nombre ? "button" : "div"} class="cr-pz${i === 0 ? " grande" : ""}${p.nombre ? "" : " sin-link"}" data-pz="${i}" aria-label="${esc(p.titulo || p.nombre)}">
       <span class="cr-foto"${p.fondo ? ` style="background:${esc(p.fondo)}"` : ""}><img src="${esc(p.foto)}" alt="" loading="${i === 0 ? "eager" : "lazy"}" decoding="async"></span>
-      <span class="cr-pie"><span><b>${esc(p.titulo || p.nombre)}</b>${p.detalle ? `<small>${esc(p.detalle)}</small>` : ""}</span>${p.sello ? `<em>${esc(p.sello)}</em>` : ""}</span>
+      <span class="cr-pie"><b>${esc(p.titulo || p.nombre)}</b>${p.detalle || p.sello ? `<span class="cr-meta">${p.sello ? `<em>${esc(p.sello)}</em>` : ""}${p.detalle ? `<small>${esc(p.detalle)}</small>` : ""}</span>` : ""}</span>
     </${p.nombre ? "button" : "div"}>`).join("");
 }
 // Abre la ficha de la pieza (como en la portada); "El taller" no es un producto.
@@ -152,11 +154,14 @@ function pintarCats() {
 $("cats").onclick = (e) => { const b = e.target.closest("[data-cat]"); if (!b) return; elegirCat(b.dataset.cat); $("productos").scrollIntoView(); };
 
 /* ---------------- Filtros y grilla ---------------- */
+// Precio visible: si en la app quedó en 0 o vacío, no se muestra "$0".
+const conPrecio = (p) => (+p.precio || 0) > 0;
+const precioTxt = (p, n = 1) => (conPrecio(p) ? money(p.precio * n) : "A consultar");
 function tarjeta(p, extra) {
   const st = stockDe(p), mods = (p.variantes || []).length, unico = mods === 1 && esUnica(p.variantes[0].nombre);
-  return `<button class="prod${extra}${st ? "" : " agotado"}" data-p="${esc(p.id)}" aria-label="${esc(p.nombre)}, ${money(p.precio)}${st ? "" : ", agotado"}">
-      <div class="p-foto">${imgProd(p)}<span class="marcas">${esPropia(p) ? '<span class="marca-p propia">Producción propia</span>' : ""}${st ? (st <= 2 ? '<span class="marca-p">Últimas unidades</span>' : "") : '<span class="marca-p agot">Agotado</span>'}</span>${st ? '<span class="p-vista" aria-hidden="true">Vista rápida</span>' : ""}</div>
-      <div class="p-txt"><small>${esc(catDe(p))}</small><h3>${esc(p.nombre)}</h3><div class="p-pie"><b>${money(p.precio)}</b>${unico ? "" : `<span class="mods">${mods} ${mods === 1 ? "modelo" : "modelos"}</span>`}</div></div>
+  return `<button class="prod${extra}${st ? "" : " agotado"}" data-p="${esc(p.id)}" aria-label="${esc(p.nombre)}, ${conPrecio(p) ? money(p.precio) : "precio a consultar"}${st ? "" : ", agotado"}">
+      <div class="p-foto">${imgProd(p)}<span class="marcas">${!st ? '<span class="marca-p agot">Agotado</span>' : st <= 2 ? '<span class="marca-p">Últimas unidades</span>' : esPropia(p) ? '<span class="marca-p propia">Producción propia</span>' : ""}</span>${st ? '<span class="p-vista" aria-hidden="true">Vista rápida</span>' : ""}</div>
+      <div class="p-txt"><small>${esc(catDe(p))}</small><h3>${esc(p.nombre)}</h3><div class="p-pie">${conPrecio(p) ? `<b>${money(p.precio)}</b>` : '<b class="consultar">Consultar por WhatsApp</b>'}${unico ? "" : `<span class="mods">${mods} ${mods === 1 ? "modelo" : "modelos"}</span>`}</div></div>
     </button>`;
 }
 function elegirCat(c) { S.cat = norm(c) === norm(S.cat) ? "" : c; pintarChips(); pintarGrilla(); }
@@ -221,7 +226,7 @@ function abrirFicha(id) {
   const p = productos.find((x) => x.id === id); if (!p) return;
   F.p = p; F.q = 1;
   F.v = (p.variantes || []).find((v) => (+v.stock || 0) - enCarro(p.id, v.id) > 0) || p.variantes[0];
-  $("fCat").textContent = catDe(p); $("fNom").textContent = p.nombre; $("fPrecio").textContent = money(p.precio);
+  $("fCat").textContent = catDe(p); $("fNom").textContent = p.nombre; $("fPrecio").textContent = conPrecio(p) ? money(p.precio) : "Precio a consultar por WhatsApp"; $("fPrecio").classList.toggle("consultar", !conPrecio(p));
   $("fFoto").innerHTML = okImg(p.imagen?.thumb) ? `<img src="${p.imagen.thumb}" alt="${esc(p.nombre)}" style="${pos(p.imagen)};filter:blur(4px)">` : `<span class="sin" style="position:absolute;inset:0;display:grid;place-items:center;color:var(--linea)">${icoFoto}</span>`;
   if (okImg(p.imagen?.thumb)) fotoGrande(p.id).then((s) => { const im = $("fFoto").querySelector("img"); if (s && im && F.p?.id === p.id) { im.src = s; im.style.filter = ""; } else if (im) im.style.filter = ""; });
   pintarFicha(); abrirCapa("capaProd");
@@ -282,12 +287,14 @@ function pintarCarro() {
     const unico = l.p.variantes.length === 1 && esUnica(l.v.nombre);
     return `<div class="c-it">
       <div class="ft">${okImg(l.p.imagen?.thumb) ? `<img src="${l.p.imagen.thumb}" alt="" style="${pos(l.p.imagen)}">` : ""}</div>
-      <div><h3>${esc(l.p.nombre)}</h3><small>${unico ? "" : esc(l.v.nombre) + " · "}${money(l.p.precio)} c/u</small>
+      <div><h3>${esc(l.p.nombre)}</h3><small>${unico ? "" : esc(l.v.nombre) + " · "}${conPrecio(l.p) ? money(l.p.precio) + " c/u" : "Precio a consultar"}</small>
         <div class="stp"><button data-c="-1" data-k="${esc(l.pid)}|${esc(l.vid)}" aria-label="Uno menos" ${l.q <= 1 ? "disabled" : ""}>−</button><output>${l.q}</output><button data-c="1" data-k="${esc(l.pid)}|${esc(l.vid)}" aria-label="Uno más" ${l.q >= (+l.v.stock || 0) ? "disabled" : ""}>+</button></div></div>
-      <div class="der">${money(l.p.precio * l.q)}<button class="quitar" data-x="${esc(l.pid)}|${esc(l.vid)}">Quitar</button></div>
+      <div class="der">${precioTxt(l.p, l.q)}<button class="quitar" data-x="${esc(l.pid)}|${esc(l.vid)}">Quitar</button></div>
     </div>`;
   }).join("");
-  $("cTot").textContent = money(L.reduce((a, l) => a + l.p.precio * l.q, 0));
+  const aCons = L.some((l) => !conPrecio(l.p));
+  const sub = L.reduce((a, l) => a + (conPrecio(l.p) ? l.p.precio * l.q : 0), 0);
+  $("cTot").textContent = !sub && aCons ? "A consultar" : money(sub) + (aCons ? " + a consultar" : "");
 }
 $("cLista").onclick = (e) => {
   const c = e.target.closest("[data-c]"), x = e.target.closest("[data-x]");
@@ -302,10 +309,10 @@ function linkWa(texto) {
 }
 $("cEnviar").onclick = () => {
   const L = lineas(); if (!L.length) return;
-  const tot = L.reduce((a, l) => a + l.p.precio * l.q, 0), nom = $("cNombre").value.trim();
+  const tot = L.reduce((a, l) => a + (conPrecio(l.p) ? l.p.precio * l.q : 0), 0), nom = $("cNombre").value.trim(), aCons = L.some((l) => !conPrecio(l.p));
   const txt = ["¡Hola Vale Latidos! Quiero hacer este pedido:", "",
-    ...L.map((l) => `• ${l.q} × ${l.p.nombre}${l.p.variantes.length === 1 && esUnica(l.v.nombre) ? "" : ` (${l.v.nombre})`} — ${money(l.p.precio * l.q)}`),
-    "", `Total: ${money(tot)}`, ...(nom ? [`Nombre: ${nom}`] : []), "", "Lo armé desde la web."].join("\n");
+    ...L.map((l) => `• ${l.q} × ${l.p.nombre}${l.p.variantes.length === 1 && esUnica(l.v.nombre) ? "" : ` (${l.v.nombre})`} — ${conPrecio(l.p) ? money(l.p.precio * l.q) : "precio a consultar"}`),
+    "", `Total: ${!tot && aCons ? "a consultar" : money(tot) + (aCons ? " + productos a consultar" : "")}`, ...(nom ? [`Nombre: ${nom}`] : []), "", "Lo armé desde la web."].join("\n");
   window.open(linkWa(txt), "_blank", "noopener");
 };
 $("btnCarro").onclick = $("btnVerPedido").onclick = () => { pintarCarro(); abrirCapa("capaCarro"); };
