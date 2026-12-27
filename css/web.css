@@ -398,3 +398,45 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 }
 @media (max-width:760px){ .h-media{margin-top:-84px} }
 @media (min-width:901px){ .vl-hero{min-height:min(100svh,920px)} }
+
+/* =====================================================================
+   Sistema de anchos: un solo contenedor (1280 px + margen lateral fluido)
+   y fondos a todo el ancho. Todas las secciones comparten el mismo eje.
+   ===================================================================== */
+:root{--ancho:1280px;--pad:clamp(16px,4vw,48px)}
+html,body{overflow-x:clip}
+/* contenido centrado en las secciones */
+.sec,.cr-in,.como-in,.pie-in,.pie .copy{width:100%;max-width:calc(var(--ancho) + 2 * var(--pad));margin-inline:auto;padding-inline:var(--pad)}
+#productos{max-width:calc(var(--ancho) + 2 * var(--pad))}
+.cr,.como{padding-inline:0}
+/* barra flotante alineada al mismo eje (el texto de la barra coincide con el de la portada) */
+.cab{padding-inline:max(10px,calc(max(var(--pad),(100% - var(--ancho)) / 2) - 23px))}
+/* portada: foto a todo el ancho, texto sobre el eje del contenedor */
+.vl-hero{padding-left:max(var(--pad),(100% - var(--ancho)) / 2);padding-right:max(var(--pad),(100% - var(--ancho)) / 2)}
+/* Creaciones del Autor: no se estira en monitores anchos */
+@media (min-width:901px){.cr-in{grid-template-columns:minmax(0,.85fr) minmax(0,1.6fr)}}
+.cr-pie{flex-direction:column;align-items:flex-start;gap:6px}
+.cr-meta{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.cr-meta small{margin:0}
+.cr-pie em{font-size:11.5px;padding:3px 10px}
+/* precio a consultar */
+.p-pie b.consultar{font-size:13.5px;font-weight:600;color:var(--accent-2)}
+.f-precio.consultar{font-size:17px;color:var(--accent-2)}
+/* "Explorar colección" legible sobre la foto */
+.vl-hero .btn-explorar{background:rgb(255 255 255/.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-color:var(--ink)}
+.vl-hero .btn-explorar:hover{background:var(--ink);color:#fff}
+/* botón de WhatsApp: debajo de la barra y de las ventanas, con margen seguro */
+.wa-flot{z-index:35;right:max(16px,env(safe-area-inset-right) + 12px);bottom:max(16px,env(safe-area-inset-bottom) + 12px);width:52px;height:52px}
+@media (max-height:560px){.wa-flot{width:44px;height:44px;bottom:10px;right:10px}.wa-flot svg{width:22px;height:22px}}
+@media (max-width:900px){
+  .vl-hero{padding-left:var(--pad);padding-right:var(--pad)}
+  .h-media{margin-left:calc(var(--pad) * -1);margin-right:calc(var(--pad) * -1)}
+}
+@media (max-width:760px){
+  .cab{padding-inline:10px}
+  .cr-pz:not(.grande) .cr-pie b{font-size:14px}
+}
+
+/* mientras se ve la portada, el botón de WhatsApp se esconde para no tapar los botones ni el borde de la foto */
+.wa-flot{transition:opacity .25s,transform .25s}
+.en-hero .wa-flot{opacity:0;transform:scale(.85);pointer-events:none}
