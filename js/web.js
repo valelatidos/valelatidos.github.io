@@ -248,7 +248,7 @@ function lineas() {
 function pintarCarro() {
   const L = cargado ? lineas() : [];
   const n = (cargado ? L : carro).reduce((a, l) => a + l.q, 0);
-  $("cuenta").hidden = !n; $("cuenta").textContent = n;
+  $("cuenta").hidden = !n; $("cuenta").textContent = n; $("cuentaTxt").textContent = n;
   $("btnCarro").setAttribute("aria-label", n ? `Ver mi pedido, ${n} ${n === 1 ? "producto" : "productos"}` : "Ver mi pedido");
   if (!L.length) {
     $("cLista").innerHTML = '<div class="c-vacio"><b>Tu pedido está vacío</b>Elegí productos del catálogo y aparecen acá.</div>';
