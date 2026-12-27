@@ -488,3 +488,9 @@ body.trabado{position:fixed;left:0;right:0;overflow:hidden}
   .ficha{max-height:min(84svh,720px)}
   .f-foto{height:min(36svh,300px)}
 }
+
+/* Creaciones: sello "Edición de Autor" más legible y separado del detalle */
+.cr-meta{gap:8px 14px;margin-top:4px}
+.cr-pie em{background:#F3F4F6;color:var(--ink);border:1px solid #E5E7EB;font-weight:600;letter-spacing:.02em;word-spacing:.08em;white-space:nowrap}
+.cr-meta small{letter-spacing:0;word-spacing:normal}
+@media (max-width:760px){ .cta-visible .wa-flot{opacity:0;transform:scale(.85);pointer-events:none} }

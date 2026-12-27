@@ -39,6 +39,9 @@ const imgProd = (p) => okImg(p.imagen?.thumb)
 
 /* ---------------- Datos ---------------- */
 const stockDe = (p) => (p.variantes || []).reduce((a, v) => a + (+v.stock || 0), 0);
+// "Últimas unidades" solo cuando de verdad se está terminando: aviso explícito,
+// o quedan 2 o menos y algún modelo ya se agotó. Una pieza única no lleva el cartel.
+const ultimas = (p, st) => p.ultimas === true || (st > 0 && st <= 2 && (p.variantes || []).some((v) => (+v.stock || 0) <= 0));
 const catDe = (p) => (p.categoria || "").trim() || "Otros";
 const esPropia = (p) => (CONFIG.propias || []).some((c) => norm(c) === norm(catDe(p)));
 const ts = (p) => { const a = p.actualizado; const n = a?.seconds ?? (a?.toMillis ? a.toMillis() / 1000 : 0); return +n || 0; };
@@ -55,6 +58,8 @@ onSnapshot(collection(db, "catalogo"), (snap) => {
 /* ---------------- Portada ---------------- */
 // El botón flotante de WhatsApp aparece recién al bajar de la portada.
 if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => document.body.classList.toggle("en-hero", e.intersectionRatio > 0.35), { threshold: [0, 0.35, 1] }).observe(document.getElementById("inicio"));
+// En el celular, el botón de WhatsApp se corre mientras se ve el botón "Ver mi pedido", para no taparlo.
+if ("IntersectionObserver" in window && $("btnVerPedido")) new IntersectionObserver(([e]) => document.body.classList.toggle("cta-visible", e.isIntersecting), { rootMargin: "0px 0px -0px 0px" }).observe($("btnVerPedido"));
 // Busca el producto de la app que corresponde a una pieza: nombre igual, después uno que
 // tenga todas sus palabras y, si no, uno que empiece igual (por ejemplo "Mochila …").
 function productoPorNombre(nombre) {
@@ -160,7 +165,7 @@ const precioTxt = (p, n = 1) => (conPrecio(p) ? money(p.precio * n) : "A consult
 function tarjeta(p, extra) {
   const st = stockDe(p), mods = (p.variantes || []).length, unico = mods === 1 && esUnica(p.variantes[0].nombre);
   return `<button class="prod${extra}${st ? "" : " agotado"}" data-p="${esc(p.id)}" aria-label="${esc(p.nombre)}, ${conPrecio(p) ? money(p.precio) : "precio a consultar"}${st ? "" : ", agotado"}">
-      <div class="p-foto">${imgProd(p)}<span class="marcas">${!st ? '<span class="marca-p agot">Agotado</span>' : st <= 2 ? '<span class="marca-p">Últimas unidades</span>' : esPropia(p) ? '<span class="marca-p propia">Producción propia</span>' : ""}</span>${st ? '<span class="p-vista" aria-hidden="true">Vista rápida</span>' : ""}</div>
+      <div class="p-foto">${imgProd(p)}<span class="marcas">${!st ? '<span class="marca-p agot">Agotado</span>' : ultimas(p, st) ? '<span class="marca-p">Últimas unidades</span>' : esPropia(p) ? '<span class="marca-p propia">Producción propia</span>' : ""}</span>${st ? '<span class="p-vista" aria-hidden="true">Vista rápida</span>' : ""}</div>
       <div class="p-txt"><small>${esc(catDe(p))}</small><h3>${esc(p.nombre)}</h3><div class="p-pie">${conPrecio(p) ? `<b>${money(p.precio)}</b>` : '<b class="consultar">Consultar por WhatsApp</b>'}${unico ? "" : `<span class="mods">${mods} ${mods === 1 ? "modelo" : "modelos"}</span>`}</div></div>
     </button>`;
 }
