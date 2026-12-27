@@ -13,7 +13,7 @@
 <meta property="og:image" content="img/coleccion/bolso-hojas.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/web.css?v=20">
+<link rel="stylesheet" href="css/web.css?v=22">
 </head>
 <body>
 <a class="saltar" href="#productos">Ir a los productos</a>
@@ -21,7 +21,6 @@
 <header class="cab vl-header" id="cab">
   <div class="cab-in">
     <button class="ic solo-cel" id="btnMenu" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button>
-    <a class="marca vl-brand" href="#inicio" aria-label="Vale Latidos, inicio"><img src="img/logo.png" alt="Vale Latidos" class="vl-logo" width="640" height="308"></a>
     <nav class="menu vl-nav" id="menu" aria-label="Principal">
       <a href="#creaciones">Creaciones del Autor</a>
       <a href="#categorias">Categorías</a>
@@ -29,44 +28,26 @@
       <a href="#como-pedir" class="solo-menu">Cómo pedir</a>
       <a href="#contacto" class="solo-menu">Contacto</a>
     </nav>
+    <a class="marca vl-brand" href="#inicio" aria-label="Vale Latidos, inicio"><img src="img/logo.png" alt="Vale Latidos" class="vl-logo" width="640" height="308"></a>
     <div class="cab-acc vl-actions">
-      <label class="vl-search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input class="vl-search" id="qCab" type="search" placeholder="Buscar..." aria-label="Buscar productos" autocomplete="off" enterkeyhint="search"></label>
-      <button class="ic solo-cel" id="btnBuscar" aria-label="Buscar productos"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
-      <button class="ic vl-cart" id="btnCarro" aria-label="Ver mi pedido"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="cuenta" id="cuenta" hidden>0</span></button>
+      <button class="ic" id="btnBuscar" aria-label="Buscar productos"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button class="bolsa" id="btnCarro" aria-label="Ver mi pedido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="b-txt">Bolsa</span> <span class="b-n">(<span id="cuentaTxt">0</span>)</span><span class="cuenta" id="cuenta" hidden>0</span></button>
     </div>
   </div>
 </header>
 
 <main>
-  <!-- Portada: pieza destacada con visor 360° -->
+  <!-- Portada a todo el ancho -->
   <section class="vl-hero" id="inicio" aria-labelledby="hTit">
-    <div class="vl-hero-copy">
+    <div class="h-copy">
       <p class="vl-eyebrow" id="hEtq"></p>
       <h1 id="hTit"></h1>
-      <p class="vl-lead" id="hSub"></p>
-      <div class="vl-price-row">
-        <span class="vl-price" id="hPrecio">Consultar / Stock limitado</span>
-        <span class="vl-tag" id="hTag"></span>
-      </div>
-      <div class="vl-cta-group">
-        <button class="btn-primary" type="button" id="add-neceser">Agregar al carrito</button>
-        <a class="btn-secondary" href="#creaciones" id="hBtn2">Ver creaciones</a>
-      </div>
+      <a class="btn-explorar" href="#creaciones" id="hBtn">Explorar colección <span aria-hidden="true">→</span></a>
     </div>
-    <div class="vl-viewer-card" role="group" aria-label="Vista 360 de la pieza">
-      <div class="viewer-360" id="viewer360" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-valuetext="0 grados" aria-label="Arrastrá o usá las flechas para girar la pieza 360 grados">
-        <img id="viewer360-img" src="img/NeceserHojas.webp" alt="" draggable="false" fetchpriority="high">
-        <span class="viewer-angle" id="viewer360-angle" aria-hidden="true">0°</span>
-        <span class="viewer-carga" id="viewer360-carga" hidden></span>
-        <span class="viewer-nombre" id="viewer-nombre" hidden></span>
-      </div>
-      <div class="viewer-controls">
-        <button type="button" class="pill-btn" id="spin-360" aria-pressed="false">↻ Arrastrá para girar 360°</button>
-        <div class="frame-dots" id="frame-dots" aria-hidden="true"></div>
-        <div class="galeria-thumbs" id="galeria" role="radiogroup" aria-label="Elegí una pieza" hidden></div>
-      </div>
-    </div>
+    <figure class="h-pieza">
+      <img id="hImg" src="img/NeceserHojas.webp" alt="" fetchpriority="high" width="716" height="823">
+      <span class="h-sombra" aria-hidden="true"></span>
+    </figure>
   </section>
 
   <!-- Telas: producción propia -->
@@ -181,6 +162,6 @@
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
-<script type="module" src="js/web.js?v=14"></script>
+<script type="module" src="js/web.js?v=15"></script>
 </body>
 </html>

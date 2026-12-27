@@ -12,22 +12,12 @@ export const CONFIG = {
   instagram: "valelatidos",
   lugares: "Villa Ocampo, Santa Fe · Resistencia, Chaco",
 
-  // Portada: pieza destacada con visor 360°.
+  // Portada a todo el ancho: texto a la izquierda y la pieza destacada a la derecha.
   portada: {
     etiqueta: "HECHO A MANO · EDICIÓN LIMITADA",
     titulo: "Piezas textiles que acompañan tu cotidiano.",
-    texto: "Neceseres, cartucheras, bolsos, mochilas y accesorios confeccionados a mano en mi taller, con costuras cuidadas y tiradas cortas.",
-    detalle: "Etiqueta de cuero · Cierre reforzado",
-    boton2: "Ver creaciones",
-    // Nombre del producto tal como está en la app. Si está subido a la web, la portada
-    // muestra su precio y stock, y "Agregar al carrito" lo suma al pedido.
-    producto: "Neceser Hojas",
-    // Las vistas para girar cada pieza se cargan en "coleccion" (más abajo), con "vistas".
-    // Esta lista queda para una secuencia 360° completa de la pieza destacada (opcional).
-    frames: [
-      // "img/neceser-360/01.webp",
-      // "img/neceser-360/02.webp",
-    ],
+    boton: "Explorar colección",
+    // Foto de la pieza, con fondo transparente (así flota sobre el fondo de la portada).
     foto: "img/NeceserHojas.webp",
     alt: "Neceser de lienzo estampado con hojas, Vale Latidos"
   },

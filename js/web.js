@@ -3,7 +3,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
 import { getFirestore, collection, doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { CONFIG } from "./config.js?v=12";
+import { CONFIG } from "./config.js?v=13";
 
 const db = getFirestore(initializeApp(firebaseConfig));
 const $ = (id) => document.getElementById(id);
@@ -46,189 +46,19 @@ const ts = (p) => { const a = p.actualizado; const n = a?.seconds ?? (a?.toMilli
 onSnapshot(collection(db, "catalogo"), (snap) => {
   productos = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((p) => (p.variantes || []).length);
   cargado = true;
-  pintarCats(); pintarCurada(); pintarChips(); pintarGrilla(); pintarCarro(); pintarPortadaDatos();
+  pintarCats(); pintarCurada(); pintarChips(); pintarGrilla(); pintarCarro();
 }, () => {
   cargado = true;
   $("grilla").innerHTML = '<div class="vacio"><b>No pudimos cargar los productos</b>Revisá tu conexión y volvé a abrir la página.</div>';
 });
 
-/* ---------------- Portada: pieza destacada con visor 360° ---------------- */
+/* ---------------- Portada ---------------- */
 const P = CONFIG.portada || {};
-let destacado = P.producto || ""; // pieza que se muestra en la portada
-function productoPortada() {
-  const q = norm(destacado); if (!q) return null;
-  return productos.find((x) => norm(x.nombre) === q) || null;
-}
-// Precio, stock y botón según lo que haya en el catálogo
-function pintarPortadaDatos() {
-  const p = productoPortada(), b = $("add-neceser");
-  if (!p) {
-    $("hPrecio").textContent = "Consultar / Stock limitado";
-    b.textContent = cargado ? "Consultar por WhatsApp" : "Agregar al carrito"; b.disabled = false; return;
-  }
-  const libre = (p.variantes || []).reduce((a, v) => a + Math.max(0, (+v.stock || 0) - enCarro(p.id, v.id)), 0);
-  const st = stockDe(p);
-  $("hPrecio").textContent = money(p.precio) + (st <= 0 ? " · Agotado" : st <= 3 ? ` · ${st === 1 ? "Queda 1" : `Quedan ${st}`}` : " · En stock");
-  b.textContent = st <= 0 ? "Agotado" : libre <= 0 ? "Ya está en tu pedido" : "Agregar al carrito";
-  b.disabled = st <= 0 || libre <= 0;
-}
 function pintarPortada() {
-  $("hEtq").textContent = P.etiqueta || ""; $("hTit").textContent = P.titulo || "Vale Latidos"; $("hSub").textContent = P.texto || "";
-  $("hTag").textContent = P.detalle || ""; $("hTag").hidden = !P.detalle;
-  $("hBtn2").textContent = P.boton2 || "Ver creaciones";
-  pintarPortadaDatos();
-  $("add-neceser").onclick = () => {
-    const p = productoPortada();
-    if (!p) { window.open(linkWa(`¡Hola! Quería consultar por ${destacado || "una pieza"}.`), "_blank", "noopener"); return; }
-    const vs = p.variantes || [];
-    if (vs.length > 1) { abrirFicha(p.id); return; } // con varios modelos, que elija en la ficha
-    const v = vs.find((x) => (+x.stock || 0) - enCarro(p.id, x.id) > 0); if (!v) return;
-    sumar(p.id, v.id, 1); pintarPortadaDatos();
-    avisar("Agregaste 1 unidad a tu pedido");
-    const c = $("cuenta"); c.classList.remove("salta"); void c.offsetWidth; c.classList.add("salta");
-  };
-  visor360();
-}
-
-// Visor 360°: arrastrar, flechas del teclado, grados, giro automático y precarga.
-// Galería de piezas. Si una pieza tiene "vistas", se gira arrastrando, con flechas o con el botón.
-function galeriaPortada() {
-  const viewer = $("viewer360"), img = $("viewer360-img"), gal = $("galeria"), nom = $("viewer-nombre");
-  const etq = $("viewer360-angle"), spin = $("spin-360"), dots = $("frame-dots");
-  const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const L = [{ nombre: P.producto || "", foto: P.foto }]; // solo la pieza destacada, sin giro
-  viewer.classList.add("modo-galeria");
-  gal.hidden = L.length < 2; nom.hidden = false;
-  gal.innerHTML = L.map((c, i) => `<button class="g-th" role="radio" data-g="${i}" aria-label="${esc(c.nombre)}"><img src="${esc(c.foto)}" alt="" loading="lazy"></button>`).join("");
-  let V = [], vi = 0, giro = 0, arr = false, x0 = 0, acum = 0;
-  const precarga = (vs) => vs.forEach((v) => { const im = new Image(); im.src = v.foto; });
-  function verVista(i, suave = true) {
-    if (!V.length) return;
-    vi = (i + V.length) % V.length; const v = V[vi], muchas = V.length >= 12;
-    if (img.getAttribute("src") !== v.foto) { img.src = v.foto; if (suave && !quieto) { img.classList.remove("fundido"); void img.offsetWidth; img.classList.add("fundido"); } }
-    const g = Math.round((vi / V.length) * 360);
-    etq.textContent = muchas ? `${g}°` : `${v.nombre || "Vista " + (vi + 1)} · ${vi + 1}/${V.length}`;
-    viewer.setAttribute("aria-valuenow", vi + 1); viewer.setAttribute("aria-valuetext", muchas ? `${g} grados` : (v.nombre || `Vista ${vi + 1}`));
-    [...dots.children].forEach((d, k) => { d.classList.toggle("act", k === vi); d.setAttribute("aria-pressed", k === vi); });
-  }
-  function pararGiro() { if (giro) { clearTimeout(giro); cancelAnimationFrame(giro); giro = 0; } spin.setAttribute("aria-pressed", "false"); spin.textContent = "↻ Arrastrá para girar"; }
-  function conVistas(c) {
-    V = (c.vistas || []).filter((v) => v && v.foto);
-    const hay = V.length > 1;
-    viewer.classList.toggle("con-vistas", hay);
-    etq.hidden = spin.hidden = dots.hidden = !hay;
-    if (hay) {
-      viewer.setAttribute("role", "slider"); viewer.tabIndex = 0;
-      viewer.setAttribute("aria-valuemin", 1); viewer.setAttribute("aria-valuemax", V.length);
-      viewer.setAttribute("aria-label", `Arrastrá o usá las flechas para girar ${c.nombre}`);
-      dots.removeAttribute("aria-hidden");
-      dots.innerHTML = V.length <= 36 ? V.map((v, k) => `<button type="button" data-v="${k}" aria-label="${esc(v.nombre || "Vista " + (k + 1))}"></button>`).join("") : "";
-      precarga(V); verVista(Math.min(V.length - 1, c.inicio || 0), false);
-    } else {
-      for (const a of ["role", "tabindex", "aria-valuemin", "aria-valuemax", "aria-valuenow", "aria-valuetext", "aria-label"]) viewer.removeAttribute(a);
-      dots.innerHTML = "";
-    }
-  }
-  function elegir(i) {
-    const c = L[i]; if (!c) return;
-    pararGiro(); destacado = c.nombre; nom.textContent = c.nombre;
-    gal.querySelectorAll(".g-th").forEach((b, k) => { b.setAttribute("aria-checked", k === i); b.tabIndex = k === i ? 0 : -1; });
-    if ((c.vistas || []).length > 1) conVistas(c);
-    else {
-      conVistas(c); img.classList.add("cambia");
-      const n = new Image(); n.onload = () => { img.src = c.foto; img.classList.remove("cambia"); }; n.src = c.foto;
-    }
-    img.alt = c.nombre;
-    pintarPortadaDatos();
-  }
-  // Arrastrar: con pocas vistas, cada 70 px pasa a la siguiente; con muchas, el giro es continuo.
-  viewer.addEventListener("pointerdown", (e) => { if (V.length < 2) return; arr = true; x0 = e.clientX; acum = 0; viewer.setPointerCapture(e.pointerId); pararGiro(); });
-  viewer.addEventListener("pointermove", (e) => {
-    if (!arr) return; acum += e.clientX - x0; x0 = e.clientX;
-    const paso = V.length >= 12 ? Math.max(6, viewer.clientWidth * 1.2 / V.length) : 70;
-    while (Math.abs(acum) >= paso) { verVista(vi + (acum > 0 ? 1 : -1)); acum -= Math.sign(acum) * paso; }
-  });
-  const soltar = () => { arr = false; };
-  viewer.addEventListener("pointerup", soltar); viewer.addEventListener("pointercancel", soltar);
-  viewer.addEventListener("keydown", (e) => {
-    if (V.length < 2) return;
-    const d = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: 1, ArrowDown: -1 }[e.key];
-    if (d) { e.preventDefault(); pararGiro(); verVista(vi + d); } else if (e.key === "Home") { e.preventDefault(); pararGiro(); verVista(0); }
-  });
-  dots.onclick = (e) => { const b = e.target.closest("[data-v]"); if (b) { pararGiro(); verVista(+b.dataset.v); } };
-  // Giro automático: una vuelta completa por todas las vistas (sin animación si se pidió menos movimiento)
-  spin.onclick = () => {
-    if (giro) { pararGiro(); return; }
-    if (quieto) { verVista(vi + 1, false); return; }
-    spin.setAttribute("aria-pressed", "true"); spin.textContent = "❚❚ Pausar giro";
-    let resta = V.length;
-    const ms = V.length >= 12 ? Math.max(40, 3000 / V.length) : 900;
-    const paso = () => { verVista(vi + 1); resta--; giro = resta > 0 ? setTimeout(paso, ms) : (pararGiro(), 0); };
-    giro = setTimeout(paso, 150);
-  };
-  gal.onclick = (e) => { const b = e.target.closest("[data-g]"); if (b) elegir(+b.dataset.g); };
-  gal.onkeydown = (e) => {
-    if (!/Arrow(Left|Right)/.test(e.key)) return; e.preventDefault();
-    const bs = [...gal.children], i = bs.indexOf(document.activeElement), j = (i + (e.key === "ArrowRight" ? 1 : -1) + bs.length) % bs.length;
-    bs[j].focus(); elegir(j);
-  };
-  const i0 = Math.max(0, L.findIndex((c) => norm(c.nombre) === norm(P.producto)));
-  elegir(i0);
-}
-
-function visor360() {
-  const FRAMES = (P.frames || []).filter(Boolean);
-  const viewer = $("viewer360"), img = $("viewer360-img"), etq = $("viewer360-angle"), spin = $("spin-360"), dots = $("frame-dots"), carga = $("viewer360-carga");
-  const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const multi = FRAMES.length > 1;
-  img.alt = P.alt || "Pieza destacada de Vale Latidos";
-  if (!multi) { galeriaPortada(); return; } // sin fotos de todos los ángulos no hay giro: se muestra la galería
-  img.src = multi ? FRAMES[0] : (P.foto || img.src);
-  img.onerror = () => { if (P.foto && !img.src.endsWith(P.foto)) img.src = P.foto; }; // fallback si falta un cuadro
-  let angulo = 0, arrastrando = false, x0 = 0, giro = 0, listos = !multi;
-  const N = multi ? FRAMES.length : 12;
-  dots.innerHTML = Array.from({ length: Math.min(N, 36) }, () => "<i></i>").join("");
-  // Precarga de todos los cuadros (se gira cuando están listos)
-  if (multi) {
-    let n = 0; carga.hidden = false; carga.textContent = "Cargando 0%";
-    const cache = FRAMES.map((src) => { const im = new Image(); im.decoding = "async";
-      im.onload = im.onerror = () => { n++; carga.textContent = `Cargando ${Math.round((n / FRAMES.length) * 100)}%`; if (n === FRAMES.length) { listos = true; carga.hidden = true; } };
-      im.src = src; return im; });
-    viewer._cache = cache;
-  }
-  function mostrar(a) {
-    angulo = ((a % 360) + 360) % 360;
-    const g = Math.round(angulo) % 360;
-    viewer.setAttribute("aria-valuenow", g); viewer.setAttribute("aria-valuetext", `${g} grados`);
-    etq.textContent = `${g}°`;
-    const idx = Math.floor((angulo / 360) * N) % N;
-    if (multi) { if (listos && img.getAttribute("src") !== FRAMES[idx]) img.src = FRAMES[idx]; img.style.transform = "none"; }
-    else { // sin secuencia 360°: giro suave de la foto
-      const t = Math.sin((angulo * Math.PI) / 180);
-      img.style.transform = `perspective(900px) rotateY(${t * 12}deg) scale(${1 - Math.abs(t) * 0.03})`;
-    }
-    const k = Math.floor((angulo / 360) * dots.children.length) % dots.children.length;
-    [...dots.children].forEach((d, i) => d.classList.toggle("act", i === k));
-  }
-  function pararGiro() { if (giro) { cancelAnimationFrame(giro); giro = 0; } spin.setAttribute("aria-pressed", "false"); spin.textContent = "↻ Arrastrá para girar 360°"; }
-  viewer.addEventListener("pointerdown", (e) => { arrastrando = true; x0 = e.clientX; viewer.setPointerCapture(e.pointerId); pararGiro(); viewer.classList.add("tocado"); });
-  viewer.addEventListener("pointermove", (e) => { if (!arrastrando) return; const dx = e.clientX - x0; x0 = e.clientX; mostrar(angulo + dx * (360 / Math.max(300, viewer.clientWidth * 1.2))); });
-  const soltar = () => { arrastrando = false; };
-  viewer.addEventListener("pointerup", soltar); viewer.addEventListener("pointercancel", soltar);
-  viewer.addEventListener("keydown", (e) => {
-    const paso = { ArrowRight: 15, ArrowLeft: -15, ArrowUp: 15, ArrowDown: -15, PageUp: 90, PageDown: -90 }[e.key];
-    if (paso) { e.preventDefault(); pararGiro(); mostrar(angulo + paso); }
-    else if (e.key === "Home") { e.preventDefault(); pararGiro(); mostrar(0); }
-  });
-  spin.onclick = () => {
-    if (giro) { pararGiro(); return; }
-    if (quieto) { mostrar(angulo + 90); return; } // sin animación si la persona pidió menos movimiento
-    spin.setAttribute("aria-pressed", "true"); spin.textContent = "❚❚ Pausar giro";
-    let resta = 360, prev = performance.now();
-    const paso = (t) => { const d = Math.min(12, ((t - prev) / 1000) * 90); prev = t; mostrar(angulo + d); resta -= d; giro = resta > 0 ? requestAnimationFrame(paso) : (pararGiro(), 0); };
-    giro = requestAnimationFrame(paso);
-  };
-  mostrar(0);
+  $("hEtq").textContent = P.etiqueta || ""; $("hTit").textContent = P.titulo || "Vale Latidos";
+  $("hBtn").firstChild.textContent = (P.boton || "Explorar colección") + " ";
+  if (P.foto) $("hImg").src = P.foto;
+  $("hImg").alt = P.alt || "Pieza de tela hecha por Vale Latidos";
 }
 
 /* ---------------- Hecho por Vale (colección de piezas de tela) ---------------- */
@@ -352,10 +182,6 @@ let tQ = 0;
 $("q").addEventListener("input", () => { clearTimeout(tQ); tQ = setTimeout(() => { S.q = $("q").value; pintarGrilla(); }, 150); });
 $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur(); });
 $("orden").onchange = () => { S.orden = $("orden").value; pintarGrilla(); };
-let tQc = 0;
-$("qCab").addEventListener("input", () => { clearTimeout(tQc); tQc = setTimeout(() => { $("q").value = $("qCab").value; S.q = $("qCab").value; pintarGrilla(); }, 150); });
-$("qCab").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("qCab").blur(); $("productos").scrollIntoView(); } });
-$("q").addEventListener("input", () => { $("qCab").value = $("q").value; });
 $("btnBuscar").onclick = () => { $("productos").scrollIntoView(); setTimeout(() => $("q").focus({ preventScroll: true }), 350); };
 
 /* ---------------- Ficha de producto ---------------- */
@@ -415,10 +241,9 @@ function lineas() {
   }).filter((l) => l && l.q > 0);
 }
 function pintarCarro() {
-  pintarPortadaDatos();
   const L = cargado ? lineas() : [];
   const n = (cargado ? L : carro).reduce((a, l) => a + l.q, 0);
-  $("cuenta").hidden = !n; $("cuenta").textContent = n;
+  $("cuenta").hidden = !n; $("cuenta").textContent = n; $("cuentaTxt").textContent = n;
   $("btnCarro").setAttribute("aria-label", n ? `Ver mi pedido, ${n} ${n === 1 ? "producto" : "productos"}` : "Ver mi pedido");
   if (!L.length) {
     $("cLista").innerHTML = '<div class="c-vacio"><b>Tu pedido está vacío</b>Elegí productos del catálogo y aparecen acá.</div>';
