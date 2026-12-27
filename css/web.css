@@ -759,3 +759,14 @@ body{background:var(--bg-page);color:var(--ink-primary)}
 .cr-pz.sin-link:hover .cr-foto img{transform:none}
 @media (max-width:900px){ .cr-pz.grande .cr-foto{aspect-ratio:573/207} }
 @media (max-width:560px){ .cr-pz:not(.grande) .cr-foto{aspect-ratio:275/150} .cr-pz.grande .cr-foto{aspect-ratio:16/8} }
+
+/* Catálogo a ancho completo: hasta 1440 px, grilla que se adapta sola y fotos sin deformar */
+html,body{overflow-x:hidden}
+.sec#productos{max-width:1440px;padding-left:clamp(16px,3vw,40px);padding-right:clamp(16px,3vw,40px)}
+.grilla{grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:clamp(14px,2vw,24px)}
+.grilla .p-foto{aspect-ratio:1/1;background:#F2F3F5}
+.grilla .p-foto img{object-fit:contain;padding:12px}
+.grilla .p-foto img.baja{padding:12px}
+.grilla .vacio,.grilla .esq{grid-column:1/-1}
+.grilla > div:has(.esq){grid-column:auto}
+@media (max-width:560px){ .grilla{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px} .grilla .p-foto img{padding:8px} }
