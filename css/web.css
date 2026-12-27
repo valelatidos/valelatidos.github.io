@@ -448,3 +448,9 @@ html,body{overflow-x:clip}
 .prod:hover .p-foto img:not(.baja),.prod:focus-visible .p-foto img:not(.baja){scale:1.07}
 .cat:hover .cat-img img,.cat:focus-visible .cat-img img{scale:1.06}
 .cr-pz:not(.sin-link):hover .cr-foto img{scale:1.05;transform:none}
+
+/* Ficha y bolsa: la foto (con el acercamiento que viene de la app) no se sale de su recuadro */
+.f-foto{overflow:hidden;border-radius:28px 0 0 28px}
+.c-it .ft{overflow:hidden}
+.f-info{position:relative;z-index:1;background:var(--bg)}
+@media (max-width:900px){ .f-foto{border-radius:24px 24px 0 0} }
