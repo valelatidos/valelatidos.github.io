@@ -17,8 +17,10 @@ export const CONFIG = {
     etiqueta: "HECHO A MANO · EDICIÓN LIMITADA",
     titulo: "Piezas textiles que acompañan tu cotidiano.",
     boton: "Explorar colección",
-    // Foto de la pieza, con fondo transparente (así flota sobre el fondo de la portada).
-    foto: "img/NeceserHojas.webp",
+    // Pieza destacada en el recuadro de la derecha. Si "nombre" coincide con un producto
+    // de la app subido a la web, al tocarla se abre su ficha; si no, consulta por WhatsApp.
+    nombre: "Neceser Hojas",
+    foto: "img/coleccion/bolso-hojas.jpg",
     alt: "Neceser de lienzo estampado con hojas, Vale Latidos"
   },
 

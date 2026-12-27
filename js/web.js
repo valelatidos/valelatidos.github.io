@@ -3,7 +3,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
 import { getFirestore, collection, doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { CONFIG } from "./config.js?v=14";
+import { CONFIG } from "./config.js?v=15";
 
 const db = getFirestore(initializeApp(firebaseConfig));
 const $ = (id) => document.getElementById(id);
@@ -59,6 +59,12 @@ function pintarPortada() {
   $("hBtn").firstChild.textContent = (P.boton || "Explorar colección") + " ";
   if (P.foto) $("hImg").src = P.foto;
   $("hImg").alt = P.alt || "Pieza de tela hecha por Vale Latidos";
+  $("hNombre").textContent = P.nombre || ""; $("hNombre").hidden = !P.nombre;
+  $("hCard").setAttribute("aria-label", P.nombre || "Pieza destacada");
+  $("hCard").onclick = () => {
+    const p = productos.find((x) => norm(x.nombre) === norm(P.nombre));
+    if (p) abrirFicha(p.id); else window.open(linkWa(`¡Hola! Quería consultar por ${P.nombre || "una pieza"}.`), "_blank", "noopener");
+  };
 }
 
 /* ---------------- Hecho por Vale (colección de piezas de tela) ---------------- */
