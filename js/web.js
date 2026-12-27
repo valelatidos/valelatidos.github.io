@@ -220,8 +220,20 @@ $("qCab").addEventListener("blur", () => { if (!$("qCab").value.trim()) { $("bus
 /* ---------------- Ficha de producto ---------------- */
 const F = { p: null, v: null, q: 1 };
 let volverA = null;
-function abrirCapa(id) { volverA = document.activeElement; $(id).hidden = false; document.body.style.overflow = "hidden"; $(id).querySelector(".cerrar").focus(); }
-function cerrarCapa(id) { $(id).hidden = true; if ($("capaProd").hidden && $("capaCarro").hidden) document.body.style.overflow = ""; volverA?.focus?.(); }
+let scrollGuardado = 0;
+function trabarFondo() {
+  if (document.body.classList.contains("trabado")) return;
+  scrollGuardado = window.scrollY;
+  document.body.style.top = `-${scrollGuardado}px`;
+  document.body.classList.add("trabado");
+}
+function soltarFondo() {
+  if (!document.body.classList.contains("trabado")) return;
+  document.body.classList.remove("trabado"); document.body.style.top = "";
+  window.scrollTo({ top: scrollGuardado, behavior: "instant" });
+}
+function abrirCapa(id) { volverA = document.activeElement; $(id).hidden = false; trabarFondo(); $(id).querySelector(".cerrar").focus({ preventScroll: true }); }
+function cerrarCapa(id) { $(id).hidden = true; if ($("capaProd").hidden && $("capaCarro").hidden) soltarFondo(); volverA?.focus?.({ preventScroll: true }); }
 function abrirFicha(id) {
   const p = productos.find((x) => x.id === id); if (!p) return;
   F.p = p; F.q = 1;

@@ -478,3 +478,13 @@ html,body{overflow-x:clip}
   .capa.lado{padding:0}
   .carro{width:min(88vw,420px);border-radius:22px 0 0 22px}
 }
+
+/* Ventanas: el fondo queda quieto y la ficha desliza sola, sin cambiar de tamaño */
+body.trabado{position:fixed;left:0;right:0;overflow:hidden}
+.capa{overscroll-behavior:contain}
+.ficha,.c-lista{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.carro{height:100%}
+@media (max-width:760px){
+  .ficha{max-height:min(84svh,720px)}
+  .f-foto{height:min(36svh,300px)}
+}
