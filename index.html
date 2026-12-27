@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vale Latidos</title>
+<meta name="description" content="Vale Latidos: neceseres, cartucheras, bolsos y mochilas de tela hechos en Villa Ocampo, Santa Fe. Pedidos por WhatsApp.">
+<meta name="theme-color" content="#FAF7F2">
+<link rel="icon" href="img/icono.png?v=1">
+<link rel="apple-touch-icon" href="img/icono.png?v=1">
+<meta property="og:title" content="Vale Latidos">
+<meta property="og:description" content="Piezas de tela hechas por Vale en Villa Ocampo, Santa Fe.">
+<meta property="og:image" content="img/coleccion/bolso-hojas.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/web.css?v=19">
+</head>
+<body>
+<a class="saltar" href="#productos">Ir a los productos</a>
+
+<header class="cab vl-header" id="cab">
+  <div class="cab-in">
+    <button class="ic solo-cel" id="btnMenu" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button>
+    <a class="marca vl-brand" href="#inicio" aria-label="Vale Latidos, inicio"><img src="img/logo.png" alt="Vale Latidos" class="vl-logo" width="640" height="308"></a>
+    <nav class="menu vl-nav" id="menu" aria-label="Principal">
+      <a href="#creaciones">Creaciones del Autor</a>
+      <a href="#categorias">Categorías</a>
+      <a href="#productos" class="solo-menu">Catálogo</a>
+      <a href="#como-pedir" class="solo-menu">Cómo pedir</a>
+      <a href="#contacto" class="solo-menu">Contacto</a>
+    </nav>
+    <div class="cab-acc vl-actions">
+      <label class="vl-search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input class="vl-search" id="qCab" type="search" placeholder="Buscar..." aria-label="Buscar productos" autocomplete="off" enterkeyhint="search"></label>
+      <button class="ic solo-cel" id="btnBuscar" aria-label="Buscar productos"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+      <button class="ic vl-cart" id="btnCarro" aria-label="Ver mi pedido"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="cuenta" id="cuenta" hidden>0</span></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- Portada: pieza destacada con visor 360° -->
+  <section class="vl-hero" id="inicio" aria-labelledby="hTit">
+    <div class="vl-hero-copy">
+      <p class="vl-eyebrow" id="hEtq"></p>
+      <h1 id="hTit"></h1>
+      <p class="vl-lead" id="hSub"></p>
+      <div class="vl-price-row">
+        <span class="vl-price" id="hPrecio">Consultar / Stock limitado</span>
+        <span class="vl-tag" id="hTag"></span>
+      </div>
+      <div class="vl-cta-group">
+        <button class="btn-primary" type="button" id="add-neceser">Agregar al carrito</button>
+        <a class="btn-secondary" href="#creaciones" id="hBtn2">Ver creaciones</a>
+      </div>
+    </div>
+    <div class="vl-viewer-card" role="group" aria-label="Vista 360 de la pieza">
+      <div class="viewer-360" id="viewer360" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0" aria-valuetext="0 grados" aria-label="Arrastrá o usá las flechas para girar la pieza 360 grados">
+        <img id="viewer360-img" src="img/NeceserHojas.webp" alt="" draggable="false" fetchpriority="high">
+        <span class="viewer-angle" id="viewer360-angle" aria-hidden="true">0°</span>
+        <span class="viewer-carga" id="viewer360-carga" hidden></span>
+        <span class="viewer-nombre" id="viewer-nombre" hidden></span>
+      </div>
+      <div class="viewer-controls">
+        <button type="button" class="pill-btn" id="spin-360" aria-pressed="false">↻ Arrastrá para girar 360°</button>
+        <div class="frame-dots" id="frame-dots" aria-hidden="true"></div>
+        <div class="galeria-thumbs" id="galeria" role="radiogroup" aria-label="Elegí una pieza" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Telas: producción propia -->
+  <section class="sec telas" id="creaciones" aria-labelledby="tTelas" hidden>
+    <div class="sec-cab">
+      <div><p class="kicker">Creaciones del Autor</p><h2 id="tTelas">Hecho por <em>Vale</em></h2><p class="sec-sub">Neceseres, cartucheras, bolsos y mochilas cosidos en Villa Ocampo, Santa Fe.</p></div>
+      <a class="lnk" href="#productos" id="verTelas">Ver en el catálogo</a>
+    </div>
+    <div class="curada" id="curada"></div>
+  </section>
+
+  <!-- Categorías -->
+  <section class="sec" id="categorias" aria-labelledby="tCat">
+    <div class="sec-cab">
+      <div><p class="kicker">Comprá por categoría</p><h2 id="tCat">Algo lindo para <em>cada momento</em></h2></div>
+      <div class="cats-acc">
+        <a class="btn-borde" href="#productos">Ver todos los productos</a>
+        <button class="flechita" id="cAnt" aria-label="Categorías anteriores"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>
+        <button class="flechita" id="cSig" aria-label="Más categorías"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
+      </div>
+    </div>
+    <div class="cats" id="cats" tabindex="-1"></div>
+  </section>
+
+  <!-- Productos -->
+  <section class="sec" id="productos" aria-labelledby="tProd">
+    <div class="sec-cab">
+      <div><p class="kicker">Catálogo</p><h2 id="tProd">Todo lo de <em>Vale Latidos</em></h2></div>
+    </div>
+    <div class="filtros">
+      <label class="buscar"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="Buscar: individual, medias, neceser…" aria-label="Buscar productos" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+      </label>
+      <select id="orden" aria-label="Ordenar">
+        <option value="rel">Destacados</option>
+        <option value="nuevo">Más nuevos</option>
+        <option value="menor">Menor precio</option>
+        <option value="mayor">Mayor precio</option>
+      </select>
+    </div>
+    <div class="chips" id="chips" role="group" aria-label="Filtrar por categoría"></div>
+    <p class="res" id="res" aria-live="polite"></p>
+    <div class="grilla" id="grilla"></div>
+  </section>
+
+  <!-- Cómo hacer tu pedido -->
+  <section class="sec como" id="como-pedir" aria-labelledby="tComo">
+    <div class="como-in">
+      <div class="como-cab">
+        <p class="kicker">Paso a paso</p>
+        <h2 id="tComo">¿Cómo hacer tu pedido?</h2>
+        <p class="como-sub">Es rápido y no se paga nada desde la web. Armás tu pedido acá y lo terminamos de coordinar por WhatsApp.</p>
+      </div>
+      <ol class="pasos">
+        <li><b>1</b><div><h3>Elegí los productos</h3><p>Tocá un producto, elegí el modelo y la cantidad, y apretá <strong>Agregar al pedido</strong>.</p></div></li>
+        <li><b>2</b><div><h3>Revisá tu pedido</h3><p>Tocá la bolsita de arriba a la derecha para ver lo que elegiste, cambiar cantidades o quitar algo.</p></div></li>
+        <li><b>3</b><div><h3>Envialo por WhatsApp</h3><p>Apretá <strong>Enviar pedido por WhatsApp</strong>. Se arma solo el mensaje con todo el detalle y el total.</p></div></li>
+        <li><b>4</b><div><h3>Coordinamos pago y entrega</h3><p>Te respondemos para confirmar el stock, la forma de pago y cómo te llega.</p></div></li>
+      </ol>
+      <div class="como-acc">
+        <a class="btn-pri" href="#productos">Empezar a elegir</a>
+        <button class="btn-borde" id="btnVerPedido">Ver mi pedido</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="pie" id="contacto">
+  <div class="pie-in">
+    <img src="img/logo.png" alt="Vale Latidos" class="pie-logo" width="640" height="308">
+    <p class="pie-lug" id="lugares"></p>
+    <div class="pie-links">
+      <a id="lnkWa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.7L4 20Z"/></svg>WhatsApp</a>
+      <a id="lnkIg" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.5"/><circle cx="17" cy="7" r=".6"/></svg>Instagram</a>
+    </div>
+  </div>
+  <p class="copy">© <span id="anio"></span> Vale Latidos</p>
+</footer>
+
+<a class="wa-flot" id="waFlot" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.7L4 20Z"/><path d="M9.5 9.5c.3 1.6 1.4 3.1 3 3.8l1-1 1.8.7-.3 1.4c-2.7.2-6-3-5.9-5.7l1.4-.3.7 1.8-.7 .3"/></svg></a>
+
+<!-- Ficha de producto -->
+<div class="capa" id="capaProd" hidden>
+  <div class="ficha" role="dialog" aria-modal="true" aria-labelledby="fNom">
+    <button class="cerrar" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <div class="f-foto" id="fFoto"></div>
+    <div class="f-info">
+      <p class="kicker" id="fCat"></p>
+      <h2 id="fNom"></h2>
+      <p class="f-precio" id="fPrecio"></p>
+      <div id="fVars"></div>
+      <div class="f-cant"><span>Cantidad</span><div class="stp"><button id="fMenos" aria-label="Uno menos">−</button><output id="fQ">1</output><button id="fMas" aria-label="Uno más">+</button></div><small id="fDisp"></small></div>
+      <button class="btn-pri ancho" id="fAgregar">Agregar al pedido</button>
+      <a class="btn-borde ancho" id="fConsulta" target="_blank" rel="noopener">Consultar por WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<!-- Pedido -->
+<div class="capa lado" id="capaCarro" hidden>
+  <aside class="carro" role="dialog" aria-modal="true" aria-labelledby="tCarro">
+    <div class="c-cab"><h2 id="tCarro">Tu pedido</h2><button class="cerrar" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+    <div class="c-lista" id="cLista"></div>
+    <div class="c-pie" id="cPie">
+      <div class="c-tot"><span>Total</span><b id="cTot"></b></div>
+      <label class="c-nom">Tu nombre (opcional)<input id="cNombre" autocomplete="name" placeholder="Para saber quién nos escribe"></label>
+      <button class="btn-pri ancho" id="cEnviar"><svg viewBox="0 0 24 24"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 18.7L4 20Z"/></svg>Enviar pedido por WhatsApp</button>
+      <p class="c-nota">No se cobra nada desde la web: coordinamos el pago y la entrega por WhatsApp.</p>
+    </div>
+  </aside>
+</div>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<script type="module" src="js/web.js?v=12"></script>
+</body>
+</html>
