@@ -3,7 +3,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
 import { getFirestore, collection, doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { CONFIG } from "./config.js?v=15";
+import { CONFIG } from "./config.js?v=16";
 
 const db = getFirestore(initializeApp(firebaseConfig));
 const $ = (id) => document.getElementById(id);
@@ -78,15 +78,16 @@ function pintarCreaciones() {
   $("crBtn").hidden = !CR.boton;
   $("crPuntos").innerHTML = (CR.puntos || []).map((t) => `<li>${esc(t)}</li>`).join("");
   $("crGaleria").innerHTML = PZ.slice(0, 3).map((p, i) => `
-    <button class="cr-pz${i === 0 ? " grande" : ""}" data-pz="${i}" aria-label="${esc(p.titulo || p.nombre)}">
+    <${p.nombre ? "button" : "div"} class="cr-pz${i === 0 ? " grande" : ""}${p.nombre ? "" : " sin-link"}" data-pz="${i}" aria-label="${esc(p.titulo || p.nombre)}">
       <span class="cr-foto"${p.fondo ? ` style="background:${esc(p.fondo)}"` : ""}><img src="${esc(p.foto)}" alt="" loading="${i === 0 ? "eager" : "lazy"}" decoding="async"></span>
       <span class="cr-pie"><span><b>${esc(p.titulo || p.nombre)}</b>${p.detalle ? `<small>${esc(p.detalle)}</small>` : ""}</span>${p.sello ? `<em>${esc(p.sello)}</em>` : ""}</span>
-    </button>`).join("");
+    </${p.nombre ? "button" : "div"}>`).join("");
 }
 // Si la pieza está en el catálogo, abre su ficha; si no, consulta por WhatsApp.
 $("crGaleria").onclick = (e) => {
   const b = e.target.closest("[data-pz]"); if (!b) return;
-  const c = PZ[+b.dataset.pz], q = norm(c.nombre || c.titulo);
+  const c = PZ[+b.dataset.pz]; if (!c.nombre) return;
+  const q = norm(c.nombre);
   const p = productos.find((x) => norm(x.nombre) === q);
   if (p) abrirFicha(p.id); else window.open(linkWa(`¡Hola! Quería consultar por ${c.nombre || c.titulo}.`), "_blank", "noopener");
 };

@@ -751,3 +751,11 @@ body{background:var(--bg-page);color:var(--ink-primary)}
 .h-card:hover .h-foto img{transform:scale(1.04)}
 .h-nombre{position:absolute;left:2rem;bottom:2rem;padding:8px 16px;border-radius:999px;background:rgb(255 255 255/.92);font-size:14px;font-weight:600;color:var(--ink-primary)}
 @media (max-width:900px){ .h-card{order:-1;width:100%;padding:.8rem} .h-nombre{left:1.6rem;bottom:1.6rem} }
+/* Creaciones: fotos tal cual el diseño (llenan el recuadro) */
+.cr-foto img{object-fit:cover}
+.cr-pz.grande .cr-foto{aspect-ratio:573/207}
+.cr-pz:not(.grande) .cr-foto{aspect-ratio:275/150}
+.cr-pz.sin-link{cursor:default}
+.cr-pz.sin-link:hover .cr-foto img{transform:none}
+@media (max-width:900px){ .cr-pz.grande .cr-foto{aspect-ratio:573/207} }
+@media (max-width:560px){ .cr-pz:not(.grande) .cr-foto{aspect-ratio:275/150} .cr-pz.grande .cr-foto{aspect-ratio:16/8} }
