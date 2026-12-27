@@ -488,7 +488,3 @@ body.trabado{position:fixed;left:0;right:0;overflow:hidden}
   .ficha{max-height:min(84svh,720px)}
   .f-foto{height:min(36svh,300px)}
 }
-
-/* Ficha: la foto llena su recuadro, sin marco gris alrededor */
-.f-foto{background:#fff}
-.f-foto img{object-fit:cover;padding:0}
