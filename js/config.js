@@ -7,7 +7,7 @@ export const CONFIG = {
   // Número de WhatsApp para recibir los pedidos: código de país + área + número,
   // sin espacios ni signos. Ejemplo: "5493624123456". Si está vacío, el botón
   // abre WhatsApp para que la persona elija a quién mandar.
-  whatsapp: "",
+  whatsapp: "5493482242290",   // Valeria: 3482 242290 (formato internacional: 54 9 + característica + número)
 
   instagram: "valelatidos",
   lugares: "Villa Ocampo, Santa Fe · Resistencia, Chaco",
