@@ -13,7 +13,7 @@
 <meta property="og:image" content="img/coleccion/bolso-hojas.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/web.css?v=32">
+<link rel="stylesheet" href="css/web.css?v=33">
 </head>
 <body>
 <a class="saltar" href="#productos">Ir a los productos</a>
@@ -30,10 +30,10 @@
     </nav>
     <a class="marca vl-brand" href="#inicio" aria-label="Vale Latidos, inicio"><img src="img/logo.png" alt="Vale Latidos" class="vl-logo" width="640" height="308"></a>
     <div class="cab-acc vl-actions">
-      <label class="vl-search-box"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input class="vl-search" id="qCab" type="search" placeholder="Buscar..." aria-label="Buscar productos" autocomplete="off" enterkeyhint="search"></label>
-      <button class="ic solo-cel" id="btnBuscar" aria-label="Buscar productos"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
-      <button class="bolsa" id="btnCarro" aria-label="Ver mi pedido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg><span class="b-txt">Bolsa <span class="b-n">(<span id="cuentaTxt">0</span>)</span></span><span class="cuenta" id="cuenta" hidden>0</span></button>
+      <label class="vl-search-box" id="buscaBox"><input class="vl-search" id="qCab" type="search" placeholder="Buscar..." aria-label="Buscar productos" autocomplete="off" enterkeyhint="search"></label>
+      <a class="ic ic-fino solo-pc" href="#contacto" aria-label="Contacto"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.8 20.2c.9-3.6 3.8-5.7 7.2-5.7s6.3 2.1 7.2 5.7"/></svg></a>
+      <button class="ic ic-fino" id="btnBuscar" type="button" aria-label="Buscar productos" aria-expanded="false" aria-controls="buscaBox"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.6 15.6 4.6 4.6"/></svg></button>
+      <button class="ic ic-fino" id="btnCarro" type="button" aria-label="Ver mi pedido"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.2 8.6h13.6l-1 10.9a1.6 1.6 0 0 1-1.6 1.5H7.8a1.6 1.6 0 0 1-1.6-1.5Z"/><path d="M8.8 8.6V7a3.2 3.2 0 0 1 6.4 0v1.6"/></svg><span class="cuenta" id="cuenta" hidden>0</span></button>
     </div>
   </div>
 </header>
@@ -111,7 +111,7 @@
       </div>
       <ol class="pasos">
         <li><b>01</b><h3>Elegí tus productos</h3><p>Tocá un producto, elegí el modelo y la cantidad, y apretá <strong>Agregar al pedido</strong>.</p></li>
-        <li><b>02</b><h3>Revisá tu bolsa</h3><p>Tocá <strong>Bolsa</strong>, arriba a la derecha, para ver lo que elegiste, cambiar cantidades o quitar algo.</p></li>
+        <li><b>02</b><h3>Revisá tu bolsa</h3><p>Tocá la <strong>bolsita</strong> de arriba a la derecha para ver lo que elegiste, cambiar cantidades o quitar algo.</p></li>
         <li><b>03</b><h3>Envialo por WhatsApp</h3><p>Apretá <strong>Enviar pedido por WhatsApp</strong>: el mensaje se arma solo, con el detalle y el total.</p></li>
         <li><b>04</b><h3>Coordinamos pago y entrega</h3><p>Te respondemos para confirmar el stock, la forma de pago y cómo te llega.</p></li>
       </ol>
@@ -181,6 +181,6 @@
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
-<script type="module" src="js/web.js?v=31"></script>
+<script type="module" src="js/web.js?v=32"></script>
 </body>
 </html>

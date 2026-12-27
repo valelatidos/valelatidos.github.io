@@ -354,3 +354,19 @@ svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke
 .cr-pz.grande .cr-foto img{object-position:center 58%}
 .cr-foto{aspect-ratio:16/9}
 @media (max-width:760px){ .cr-pz.grande .cr-foto{aspect-ratio:16/9} }
+
+/* Íconos finos de la barra (contacto, buscar, bolsa) y buscador que se abre */
+.cab-acc{gap:2px}
+.ic-fino{width:42px;height:42px;color:var(--ink);text-decoration:none}
+.ic-fino svg{width:22px;height:22px;stroke-width:1.5}
+.ic-fino .cuenta{display:block;top:4px;right:3px}
+.ic-fino .cuenta[hidden]{display:none}
+.vl-search-box{overflow:hidden;width:0;opacity:0;transition:width .3s ease,opacity .2s,margin .3s;margin-right:0}
+.vl-search-box.abierta{width:230px;opacity:1;margin-right:6px}
+.vl-search-box .vl-search,.vl-search-box .vl-search:focus{width:100%;padding:0 16px;background:#fff}
+#btnBuscar[aria-expanded="true"]{background:rgb(47 62 70/.06)}
+@media (max-width:760px){
+  .solo-pc{display:none!important}
+  .vl-search-box{display:none}
+  #btnBuscar,#btnCarro{display:grid!important}
+}

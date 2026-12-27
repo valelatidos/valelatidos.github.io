@@ -53,6 +53,23 @@ onSnapshot(collection(db, "catalogo"), (snap) => {
 });
 
 /* ---------------- Portada ---------------- */
+// Busca el producto de la app que corresponde a una pieza: nombre igual, después uno que
+// tenga todas sus palabras y, si no, uno que empiece igual (por ejemplo "Mochila …").
+function productoPorNombre(nombre) {
+  const q = norm(nombre); if (!q) return null;
+  const pal = q.split(/\s+/);
+  return productos.find((x) => norm(x.nombre) === q)
+    || productos.find((x) => pal.every((w) => norm(x.nombre).includes(w)))
+    || productos.find((x) => norm(x.nombre).split(/\s+/)[0] === pal[0]) || null;
+}
+// Abre la ficha del producto; si todavía no está en la web, muestra el catálogo filtrado.
+function abrirPieza(nombre) {
+  const p = productoPorNombre(nombre);
+  if (p) { abrirFicha(p.id); return; }
+  const pal = norm(nombre).split(/\s+/)[0] || "";
+  $("q").value = $("qCab").value = pal; S.q = pal; S.cat = ""; pintarChips(); pintarGrilla();
+  $("productos").scrollIntoView();
+}
 const P = CONFIG.portada || {};
 function pintarPortada() {
   $("hEtq").textContent = P.etiqueta || ""; $("hTit").textContent = P.titulo || "Vale Latidos";
@@ -65,8 +82,7 @@ function pintarPortada() {
   $("hNombre").textContent = P.nombre || ""; $("hNombre").hidden = !P.nombre;
   $("hCard").setAttribute("aria-label", P.nombre || "Pieza destacada");
   $("hCard").onclick = () => {
-    const p = productos.find((x) => norm(x.nombre) === norm(P.nombre));
-    if (p) abrirFicha(p.id); else window.open(linkWa(`¡Hola! Quería consultar por ${P.nombre || "una pieza"}.`), "_blank", "noopener");
+    abrirPieza(P.nombre);
   };
 }
 
@@ -86,13 +102,10 @@ function pintarCreaciones() {
       <span class="cr-pie"><span><b>${esc(p.titulo || p.nombre)}</b>${p.detalle ? `<small>${esc(p.detalle)}</small>` : ""}</span>${p.sello ? `<em>${esc(p.sello)}</em>` : ""}</span>
     </${p.nombre ? "button" : "div"}>`).join("");
 }
-// Si la pieza está en el catálogo, abre su ficha; si no, consulta por WhatsApp.
+// Abre la ficha de la pieza (como en la portada); "El taller" no es un producto.
 $("crGaleria").onclick = (e) => {
   const b = e.target.closest("[data-pz]"); if (!b) return;
-  const c = PZ[+b.dataset.pz]; if (!c.nombre) return;
-  const q = norm(c.nombre);
-  const p = productos.find((x) => norm(x.nombre) === q);
-  if (p) abrirFicha(p.id); else window.open(linkWa(`¡Hola! Quería consultar por ${c.nombre || c.titulo}.`), "_blank", "noopener");
+  const c = PZ[+b.dataset.pz]; if (c.nombre) abrirPieza(c.nombre);
 };
 
 /* ---------------- Categorías ---------------- */
@@ -172,7 +185,13 @@ let tQc = 0;
 $("qCab").addEventListener("input", () => { clearTimeout(tQc); tQc = setTimeout(() => { $("q").value = $("qCab").value; S.q = $("qCab").value; pintarGrilla(); }, 150); });
 $("qCab").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("qCab").blur(); $("productos").scrollIntoView(); } });
 $("q").addEventListener("input", () => { $("qCab").value = $("q").value; });
-$("btnBuscar").onclick = () => { $("productos").scrollIntoView(); setTimeout(() => $("q").focus({ preventScroll: true }), 350); };
+$("btnBuscar").onclick = () => {
+  if (matchMedia("(max-width:760px)").matches) { $("productos").scrollIntoView(); setTimeout(() => $("q").focus({ preventScroll: true }), 350); return; }
+  const box = $("buscaBox"), abrir = !box.classList.contains("abierta");
+  box.classList.toggle("abierta", abrir); $("btnBuscar").setAttribute("aria-expanded", abrir);
+  if (abrir) setTimeout(() => $("qCab").focus(), 50);
+};
+$("qCab").addEventListener("blur", () => { if (!$("qCab").value.trim()) { $("buscaBox").classList.remove("abierta"); $("btnBuscar").setAttribute("aria-expanded", false); } });
 
 /* ---------------- Ficha de producto ---------------- */
 const F = { p: null, v: null, q: 1 };
@@ -233,7 +252,7 @@ function lineas() {
 function pintarCarro() {
   const L = cargado ? lineas() : [];
   const n = (cargado ? L : carro).reduce((a, l) => a + l.q, 0);
-  $("cuenta").hidden = !n; $("cuenta").textContent = n; $("cuentaTxt").textContent = n;
+  $("cuenta").hidden = !n; $("cuenta").textContent = n;
   $("btnCarro").setAttribute("aria-label", n ? `Ver mi pedido, ${n} ${n === 1 ? "producto" : "productos"}` : "Ver mi pedido");
   if (!L.length) {
     $("cLista").innerHTML = '<div class="c-vacio"><b>Tu pedido está vacío</b>Elegí productos del catálogo y aparecen acá.</div>';
