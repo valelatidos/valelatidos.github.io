@@ -23,7 +23,7 @@ export const CONFIG = {
     // "zona" es el lugar de la pieza en la foto, en % (izquierda, arriba, ancho, alto).
     // "foco" es el punto que siempre queda a la vista en pantallas angostas (celular).
     nombre: "Neceser Arcos",
-    foto: "img/hero-neceser-arcos.webp?v=2",
+    foto: "img/hero-neceser-arcos.webp?v=3",
     alt: "Mujer sosteniendo un neceser Vale Latidos con estampa de arcos",
     zona: { x: 48, y: 45, w: 27.5, h: 28 },
     foco: { x: 64, y: 55 }
