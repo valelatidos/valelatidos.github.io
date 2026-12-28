@@ -181,7 +181,7 @@ function filtrados() {
   const w = norm(S.q).split(/\s+/).filter(Boolean);
   let L = productos.filter((p) => {
     if (S.cat && norm(catDe(p)) !== norm(S.cat)) return false;
-    const t = norm(`${p.nombre} ${p.categoria} ${(p.variantes || []).map((v) => v.nombre + " " + (v.sku || "")).join(" ")}`);
+    const t = norm(`${p.nombre} ${p.categoria} ${p.descripcion || ""} ${(p.variantes || []).map((v) => v.nombre + " " + (v.sku || "")).join(" ")}`);
     return w.every((x) => t.includes(x));
   });
   const hay = (p) => (stockDe(p) > 0 ? 1 : 0);
@@ -243,7 +243,7 @@ function abrirFicha(id) {
   const p = productos.find((x) => x.id === id); if (!p) return;
   F.p = p; F.q = 1;
   F.v = (p.variantes || []).find((v) => (+v.stock || 0) - enCarro(p.id, v.id) > 0) || p.variantes[0];
-  $("fCat").textContent = catDe(p); $("fNom").textContent = p.nombre; $("fPrecio").textContent = conPrecio(p) ? money(p.precio) : "Precio a consultar por WhatsApp"; $("fPrecio").classList.toggle("consultar", !conPrecio(p));
+  $("fCat").textContent = catDe(p); $("fNom").textContent = p.nombre; $("fPrecio").textContent = conPrecio(p) ? money(p.precio) : "Precio a consultar por WhatsApp"; $("fPrecio").classList.toggle("consultar", !conPrecio(p)); const desc = String(p.descripcion || "").trim(); $("fDesc").textContent = desc; $("fDesc").hidden = !desc;
   $("fFoto").innerHTML = okImg(p.imagen?.thumb) ? `<img src="${p.imagen.thumb}" alt="${esc(p.nombre)}" style="${pos(p.imagen)};filter:blur(4px)">` : `<span class="sin" style="position:absolute;inset:0;display:grid;place-items:center;color:var(--linea)">${icoFoto}</span>`;
   if (okImg(p.imagen?.thumb)) fotoGrande(p.id).then((s) => { const im = $("fFoto").querySelector("img"); if (s && im && F.p?.id === p.id) { im.src = s; im.style.filter = ""; } else if (im) im.style.filter = ""; });
   pintarFicha(); abrirCapa("capaProd");
