@@ -22,7 +22,8 @@ export const CONFIG = {
     // Foto de fondo de la portada (horizontal, 1344 x 756) y la pieza que se compra al tocarla.
     // "zona" es el lugar de la pieza en la foto, en % (izquierda, arriba, ancho, alto).
     // "foco" es el punto que siempre queda a la vista en pantallas angostas (celular).
-    nombre: "Neceser Arcos",
+    nombre: "Neceser Rayado",
+    producto: "Neceser Rayado", // nombre exacto del producto en la app que se abre al tocar el neceser
     foto: "img/hero-neceser-arcos.webp?v=4",
     alt: "Mujer sosteniendo un neceser Vale Latidos con estampa de arcos",
     zona: { x: 48, y: 45, w: 27.5, h: 28 },
@@ -44,7 +45,7 @@ export const CONFIG = {
     piezas: [
       { nombre: "Neceser Hojas", titulo: "Edición N° 01 · Neceser Hojas", detalle: "Lienzo de algodón y herrajes de bronce", sello: "Edición de Autor", foto: "img/creaciones/neceser-hojas-taller.webp?v=2" },
       { nombre: "", titulo: "El taller · Proceso de confección", foto: "img/creaciones/el-taller.webp?v=2" },
-      { nombre: "Mochila Oliva", titulo: "Mochila Lienzo Olive · Serie Limitada", foto: "img/creaciones/mochila-lienzo-olive.webp?v=2" }
+      { nombre: "Mochila Oliva", producto: "Mochila Urbana", titulo: "Mochila Lienzo Olive · Serie Limitada", foto: "img/creaciones/mochila-lienzo-olive.webp?v=2" }
     ]
   },
 

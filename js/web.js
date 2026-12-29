@@ -3,7 +3,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
 import { getFirestore, collection, doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { CONFIG } from "./config.js?v=23";
+import { CONFIG } from "./config.js?v=24";
 
 const db = getFirestore(initializeApp(firebaseConfig));
 const $ = (id) => document.getElementById(id);
@@ -71,8 +71,7 @@ function productoPorNombre(nombre) {
   const q = norm(nombre); if (!q) return null;
   const pal = q.split(/\s+/);
   return productos.find((x) => norm(x.nombre) === q)
-    || productos.find((x) => pal.every((w) => norm(x.nombre).includes(w)))
-    || productos.find((x) => norm(x.nombre).split(/\s+/)[0] === pal[0]) || null;
+    || productos.find((x) => pal.every((w) => norm(x.nombre).includes(w))) || null;
 }
 // Abre la ficha del producto; si todavía no está en la web, muestra el catálogo filtrado.
 function abrirPieza(nombre) {
@@ -102,7 +101,7 @@ function pintarPortada() {
     if (lz.classList.contains("zoom")) return;
     const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
     lz.classList.add("zoom");
-    setTimeout(() => { abrirPieza(P.nombre); setTimeout(() => lz.classList.remove("zoom"), 400); }, quieto ? 0 : 520);
+    setTimeout(() => { abrirPieza(P.producto || P.nombre); setTimeout(() => lz.classList.remove("zoom"), 400); }, quieto ? 0 : 520);
   };
   encuadrarPortada();
   new ResizeObserver(encuadrarPortada).observe($("hMedia"));
@@ -136,7 +135,7 @@ function pintarCreaciones() {
 // Abre la ficha de la pieza (como en la portada); "El taller" no es un producto.
 $("crGaleria").onclick = (e) => {
   const b = e.target.closest("[data-pz]"); if (!b) return;
-  const c = PZ[+b.dataset.pz]; if (c.nombre) abrirPieza(c.nombre);
+  const c = PZ[+b.dataset.pz]; if (c.nombre) abrirPieza(c.producto || c.nombre);
 };
 
 /* ---------------- Categorías ---------------- */
