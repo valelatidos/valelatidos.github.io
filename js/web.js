@@ -16,6 +16,9 @@ const icoMas = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 
 const icoFlecha = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 
 let productos = [], cargado = false;
+let fotosCat = new Map();
+// Mismo nombre corto que usa la app para las fotos de categorías (Lencería → lenceria).
+const slugCat = (c) => String(c).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const S = { cat: "", q: "", orden: "rel" };
 
 /* ---------------- Fotos ---------------- */
@@ -47,7 +50,9 @@ const esPropia = (p) => (CONFIG.propias || []).some((c) => norm(c) === norm(catD
 const ts = (p) => { const a = p.actualizado; const n = a?.seconds ?? (a?.toMillis ? a.toMillis() / 1000 : 0); return +n || 0; };
 
 onSnapshot(collection(db, "catalogo"), (snap) => {
-  productos = snap.docs.map((d) => ({ id: d.id, ...d.data() })).filter((p) => (p.variantes || []).length);
+  // Las fotos de categorías que sube la app vienen como "_cat-<nombre>"; el resto son productos.
+  fotosCat = new Map(snap.docs.filter((d) => d.id.startsWith("_cat-") && /^data:image\/(jpeg|png|webp);base64,/.test(d.data()?.data || "")).map((d) => [d.id.slice(5), d.data()]));
+  productos = snap.docs.filter((d) => !d.id.startsWith("_cat-")).map((d) => ({ id: d.id, ...d.data() })).filter((p) => (p.variantes || []).length);
   cargado = true;
   pintarCats(); pintarChips(); pintarGrilla(); pintarCarro();
 }, () => {
@@ -147,11 +152,16 @@ function fotoDeCat(nombre) {
   const p = productos.find((x) => norm(catDe(x)) === norm(nombre) && okImg(x.imagen?.thumb));
   return p ? `<img class="baja" src="${p.imagen.thumb}" data-id="${esc(p.id)}" alt="" style="${pos(p.imagen)}">` : "";
 }
+// La foto que Vale eligió en la app para la categoría, con su encuadre. Si no hay, se usa la de config.js.
+function fotoApp(nombre) {
+  const f = fotosCat.get(slugCat(nombre));
+  return f ? `<img src="${f.data}" alt="" style="${pos(f)}" decoding="async">` : "";
+}
 function pintarCats() {
   const L = categorias();
   $("cats").innerHTML = L.map((c) => `
     <button class="cat" data-cat="${esc(c.nombre)}">
-      <span class="cat-img"><span class="sin">${esc(c.nombre.charAt(0))}</span>${c.imagen ? `<img src="${esc(c.imagen)}" alt="" loading="lazy" onerror="this.remove()">` : fotoDeCat(c.nombre)}</span>
+      <span class="cat-img"><span class="sin">${esc(c.nombre.charAt(0))}</span>${fotoApp(c.nombre) || (c.imagen ? `<img src="${esc(c.imagen)}" alt="" loading="lazy" onerror="this.remove()">` : fotoDeCat(c.nombre))}</span>
       <span class="cat-pie"><b>${esc(c.nombre)}</b><small>${cargado ? (c.n === 1 ? "1 modelo" : c.n ? c.n + " modelos" : "Próximamente") : (c.texto || "")}</small></span>
     </button>`).join("");
   $("cats").querySelectorAll("img.baja").forEach((i) => (obs ? obs.observe(i) : cargarGrande(i)));
