@@ -206,15 +206,28 @@ function filtrados() {
   }[S.orden];
   return L.sort(ord);
 }
+// En "Todos" (sin categoría ni búsqueda) se muestran de a tandas, con un botón "Ver más".
+const tanda = () => (matchMedia("(max-width:760px)").matches ? 8 : 12);
+let mostrar = 0, claveVista = "";
 function pintarGrilla() {
+  $("masBox").hidden = true;
   if (!cargado) { $("grilla").innerHTML = Array.from({ length: 8 }, () => '<div><div class="esq"></div><div class="esq-t"></div></div>').join(""); return; }
   const L = filtrados();
   $("res").textContent = !productos.length ? "" : (S.q || S.cat) ? `${L.length === 1 ? "1 producto" : L.length + " productos"}${S.cat ? " en " + S.cat : ""}${S.q ? ` para “${S.q.trim()}”` : ""}` : "";
   if (!productos.length) { $("grilla").innerHTML = '<div class="vacio"><b>Muy pronto vas a ver los productos acá</b>Mientras tanto, escribinos por WhatsApp o Instagram.</div>'; return; }
   if (!L.length) { $("grilla").innerHTML = `<div class="vacio"><b>No encontramos productos</b>Probá con otra palabra${S.cat ? " o mirá todas las categorías" : ""}.<br><br><button class="btn-borde" data-limpiar>Ver todos</button></div>`; return; }
-  $("grilla").innerHTML = L.map((p) => tarjeta(p, "")).join("");
+  const clave = `${S.q}|${S.cat}|${S.orden}`;
+  if (clave !== claveVista) { claveVista = clave; mostrar = tanda(); }
+  const enTodos = !S.q && !S.cat, V = enTodos ? L.slice(0, mostrar) : L;
+  $("grilla").innerHTML = V.map((p) => tarjeta(p, "")).join("");
+  $("masBox").hidden = V.length >= L.length;
+  $("masTxt").textContent = `Viendo ${V.length} de ${L.length} productos`;
   if (obs) $("grilla").querySelectorAll("img.baja").forEach((i) => obs.observe(i)); else $("grilla").querySelectorAll("img.baja").forEach(cargarGrande);
 }
+$("btnMas").onclick = () => {
+  const antes = mostrar; mostrar += tanda(); pintarGrilla();
+  $("grilla").querySelectorAll(".prod")[antes]?.focus({ preventScroll: true });
+};
 $("grilla").onclick = (e) => {
   if (e.target.closest("[data-limpiar]")) { S.q = ""; S.cat = ""; $("q").value = ""; pintarChips(); pintarGrilla(); return; }
   const b = e.target.closest("[data-p]"); if (b) abrirFicha(b.dataset.p);

@@ -505,3 +505,9 @@ body.trabado{position:fixed;left:0;right:0;overflow:hidden}
 .p-pie s{font-size:13px}
 .f-precio s{font-size:.7em;margin-left:6px}
 .f-off{display:inline-block;vertical-align:middle;margin-left:6px;padding:3px 9px;border-radius:999px;background:var(--suave);color:var(--accent-2);font-size:13px;font-weight:700}
+
+/* Catálogo: "Ver más productos" en Todos */
+.mas{display:grid;justify-items:center;gap:12px;margin-top:32px}
+.mas[hidden]{display:none}
+.mas p{margin:0;color:var(--muted);font-size:14px}
+.mas .btn-borde{min-width:240px}
