@@ -171,12 +171,16 @@ $("cats").onclick = (e) => { const b = e.target.closest("[data-cat]"); if (!b) r
 /* ---------------- Filtros y grilla ---------------- */
 // Precio visible: si en la app quedó en 0 o vacío, no se muestra "$0".
 const conPrecio = (p) => (+p.precio || 0) > 0;
-const precioTxt = (p, n = 1) => (conPrecio(p) ? money(p.precio * n) : "A consultar");
+// Descuento cargado en la app (en pesos). Solo cuenta si es menor que el precio.
+const dto = (p) => (conPrecio(p) && +p.descuento > 0 && +p.descuento < +p.precio ? Math.round(+p.descuento) : 0);
+const pctDto = (p) => Math.round((dto(p) / p.precio) * 100);
+const precioFin = (p) => (conPrecio(p) ? p.precio - dto(p) : 0);
+const precioTxt = (p, n = 1) => (conPrecio(p) ? money(precioFin(p) * n) : "A consultar");
 function tarjeta(p, extra) {
   const st = stockDe(p), mods = (p.variantes || []).length, unico = mods === 1 && esUnica(p.variantes[0].nombre);
-  return `<button class="prod${extra}${st ? "" : " agotado"}" data-p="${esc(p.id)}" aria-label="${esc(p.nombre)}, ${conPrecio(p) ? money(p.precio) : "precio a consultar"}${st ? "" : ", agotado"}">
-      <div class="p-foto">${imgProd(p)}<span class="marcas">${!st ? '<span class="marca-p agot">Agotado</span>' : ultimas(p, st) ? '<span class="marca-p">Últimas unidades</span>' : esPropia(p) ? '<span class="marca-p propia">Producción propia</span>' : ""}</span>${st ? '<span class="p-vista" aria-hidden="true">Vista rápida</span>' : ""}</div>
-      <div class="p-txt"><small>${esc(catDe(p))}</small><h3>${esc(p.nombre)}</h3><div class="p-pie">${conPrecio(p) ? `<b>${money(p.precio)}</b>` : '<b class="consultar">Consultar por WhatsApp</b>'}${unico ? "" : `<span class="mods">${mods} ${mods === 1 ? "modelo" : "modelos"}</span>`}</div></div>
+  return `<button class="prod${extra}${st ? "" : " agotado"}" data-p="${esc(p.id)}" aria-label="${esc(p.nombre)}, ${conPrecio(p) ? money(precioFin(p)) + (dto(p) ? `, antes ${money(p.precio)}` : "") : "precio a consultar"}${st ? "" : ", agotado"}">
+      <div class="p-foto">${imgProd(p)}<span class="marcas">${!st ? '<span class="marca-p agot">Agotado</span>' : dto(p) ? `<span class="marca-p oferta">-${pctDto(p)}%</span>` : ultimas(p, st) ? '<span class="marca-p">Últimas unidades</span>' : esPropia(p) ? '<span class="marca-p propia">Producción propia</span>' : ""}</span>${st ? '<span class="p-vista" aria-hidden="true">Vista rápida</span>' : ""}</div>
+      <div class="p-txt"><small>${esc(catDe(p))}</small><h3>${esc(p.nombre)}</h3><div class="p-pie">${conPrecio(p) ? `<b>${money(precioFin(p))}</b>${dto(p) ? `<s>${money(p.precio)}</s>` : ""}` : '<b class="consultar">Consultar por WhatsApp</b>'}${unico ? "" : `<span class="mods">${mods} ${mods === 1 ? "modelo" : "modelos"}</span>`}</div></div>
     </button>`;
 }
 function elegirCat(c) { S.cat = norm(c) === norm(S.cat) ? "" : c; pintarChips(); pintarGrilla(); }
@@ -198,8 +202,8 @@ function filtrados() {
   const ord = {
     rel: (a, b) => hay(b) - hay(a) || esPropia(b) - esPropia(a) || ts(b) - ts(a) || a.nombre.localeCompare(b.nombre, "es"),
     nuevo: (a, b) => ts(b) - ts(a),
-    menor: (a, b) => hay(b) - hay(a) || (a.precio || 0) - (b.precio || 0),
-    mayor: (a, b) => hay(b) - hay(a) || (b.precio || 0) - (a.precio || 0)
+    menor: (a, b) => hay(b) - hay(a) || (precioFin(a) || 0) - (precioFin(b) || 0),
+    mayor: (a, b) => hay(b) - hay(a) || (precioFin(b) || 0) - (precioFin(a) || 0)
   }[S.orden];
   return L.sort(ord);
 }
@@ -253,7 +257,7 @@ function abrirFicha(id) {
   const p = productos.find((x) => x.id === id); if (!p) return;
   F.p = p; F.q = 1;
   F.v = (p.variantes || []).find((v) => (+v.stock || 0) - enCarro(p.id, v.id) > 0) || p.variantes[0];
-  $("fCat").textContent = catDe(p); $("fNom").textContent = p.nombre; $("fPrecio").textContent = conPrecio(p) ? money(p.precio) : "Precio a consultar por WhatsApp"; $("fPrecio").classList.toggle("consultar", !conPrecio(p)); const desc = String(p.descripcion || "").trim(); $("fDesc").textContent = desc; $("fDesc").hidden = !desc;
+  $("fCat").textContent = catDe(p); $("fNom").textContent = p.nombre; if (dto(p)) $("fPrecio").innerHTML = `${money(precioFin(p))} <s>${money(p.precio)}</s> <span class="f-off">-${pctDto(p)}%</span>`; else $("fPrecio").textContent = conPrecio(p) ? money(p.precio) : "Precio a consultar por WhatsApp"; $("fPrecio").classList.toggle("consultar", !conPrecio(p)); const desc = String(p.descripcion || "").trim(); $("fDesc").textContent = desc; $("fDesc").hidden = !desc;
   $("fFoto").innerHTML = okImg(p.imagen?.thumb) ? `<img src="${p.imagen.thumb}" alt="${esc(p.nombre)}" style="${pos(p.imagen)};filter:blur(4px)">` : `<span class="sin" style="position:absolute;inset:0;display:grid;place-items:center;color:var(--linea)">${icoFoto}</span>`;
   if (okImg(p.imagen?.thumb)) fotoGrande(p.id).then((s) => { const im = $("fFoto").querySelector("img"); if (s && im && F.p?.id === p.id) { im.src = s; im.style.filter = ""; } else if (im) im.style.filter = ""; });
   pintarFicha(); abrirCapa("capaProd");
@@ -314,13 +318,13 @@ function pintarCarro() {
     const unico = l.p.variantes.length === 1 && esUnica(l.v.nombre);
     return `<div class="c-it">
       <div class="ft">${okImg(l.p.imagen?.thumb) ? `<img src="${l.p.imagen.thumb}" alt="" style="${pos(l.p.imagen)}">` : ""}</div>
-      <div><h3>${esc(l.p.nombre)}</h3><small>${unico ? "" : esc(l.v.nombre) + " · "}${conPrecio(l.p) ? money(l.p.precio) + " c/u" : "Precio a consultar"}</small>
+      <div><h3>${esc(l.p.nombre)}</h3><small>${unico ? "" : esc(l.v.nombre) + " · "}${conPrecio(l.p) ? money(precioFin(l.p)) + " c/u" + (dto(l.p) ? ` (antes ${money(l.p.precio)})` : "") : "Precio a consultar"}</small>
         <div class="stp"><button data-c="-1" data-k="${esc(l.pid)}|${esc(l.vid)}" aria-label="Uno menos" ${l.q <= 1 ? "disabled" : ""}>−</button><output>${l.q}</output><button data-c="1" data-k="${esc(l.pid)}|${esc(l.vid)}" aria-label="Uno más" ${l.q >= (+l.v.stock || 0) ? "disabled" : ""}>+</button></div></div>
       <div class="der">${precioTxt(l.p, l.q)}<button class="quitar" data-x="${esc(l.pid)}|${esc(l.vid)}">Quitar</button></div>
     </div>`;
   }).join("");
   const aCons = L.some((l) => !conPrecio(l.p));
-  const sub = L.reduce((a, l) => a + (conPrecio(l.p) ? l.p.precio * l.q : 0), 0);
+  const sub = L.reduce((a, l) => a + (conPrecio(l.p) ? precioFin(l.p) * l.q : 0), 0);
   $("cTot").textContent = !sub && aCons ? "A consultar" : money(sub) + (aCons ? " + a consultar" : "");
 }
 $("cLista").onclick = (e) => {
@@ -336,9 +340,9 @@ function linkWa(texto) {
 }
 $("cEnviar").onclick = () => {
   const L = lineas(); if (!L.length) return;
-  const tot = L.reduce((a, l) => a + (conPrecio(l.p) ? l.p.precio * l.q : 0), 0), nom = $("cNombre").value.trim(), aCons = L.some((l) => !conPrecio(l.p));
+  const tot = L.reduce((a, l) => a + (conPrecio(l.p) ? precioFin(l.p) * l.q : 0), 0), nom = $("cNombre").value.trim(), aCons = L.some((l) => !conPrecio(l.p));
   const txt = ["¡Hola Vale Latidos! Quiero hacer este pedido:", "",
-    ...L.map((l) => `• ${l.q} × ${l.p.nombre}${l.p.variantes.length === 1 && esUnica(l.v.nombre) ? "" : ` (${l.v.nombre})`} — ${conPrecio(l.p) ? money(l.p.precio * l.q) : "precio a consultar"}`),
+    ...L.map((l) => `• ${l.q} × ${l.p.nombre}${l.p.variantes.length === 1 && esUnica(l.v.nombre) ? "" : ` (${l.v.nombre})`} — ${conPrecio(l.p) ? money(precioFin(l.p) * l.q) + (dto(l.p) ? ` (con ${pctDto(l.p)}% de descuento)` : "") : "precio a consultar"}`),
     "", `Total: ${!tot && aCons ? "a consultar" : money(tot) + (aCons ? " + productos a consultar" : "")}`, ...(nom ? [`Nombre: ${nom}`] : []), "", "Lo armé desde la web."].join("\n");
   window.open(linkWa(txt), "_blank", "noopener");
 };
