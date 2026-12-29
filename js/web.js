@@ -216,6 +216,7 @@ function pintarGrilla() {
   $("res").textContent = !productos.length ? "" : (S.q || S.cat) ? `${L.length === 1 ? "1 producto" : L.length + " productos"}${S.cat ? " en " + S.cat : ""}${S.q ? ` para “${S.q.trim()}”` : ""}` : "";
   if (!productos.length) { $("grilla").innerHTML = '<div class="vacio"><b>Muy pronto vas a ver los productos acá</b>Mientras tanto, escribinos por WhatsApp o Instagram.</div>'; return; }
   if (!L.length) { $("grilla").innerHTML = `<div class="vacio"><b>No encontramos productos</b>Probá con otra palabra${S.cat ? " o mirá todas las categorías" : ""}.<br><br><button class="btn-borde" data-limpiar>Ver todos</button></div>`; return; }
+  pararPase();
   const clave = `${S.q}|${S.cat}|${S.orden}`;
   if (clave !== claveVista) { claveVista = clave; mostrar = tanda(); }
   const enTodos = !S.q && !S.cat, V = enTodos ? L.slice(0, mostrar) : L;
@@ -223,6 +224,36 @@ function pintarGrilla() {
   $("masBox").hidden = V.length >= L.length;
   $("masTxt").textContent = `Viendo ${V.length} de ${L.length} productos`;
   if (obs) $("grilla").querySelectorAll("img.baja").forEach((i) => obs.observe(i)); else $("grilla").querySelectorAll("img.baja").forEach(cargarGrande);
+}
+// Compu: al dejar el mouse sobre una tarjeta con varias fotos, se van pasando solas. Al salir vuelve a la principal.
+let pase = null;
+function pararPase() {
+  if (!pase) return; clearInterval(pase.t); clearTimeout(pase.t0);
+  pase.alt?.remove(); pase.dots?.remove(); pase = null;
+}
+if (matchMedia("(hover: hover) and (pointer: fine)").matches && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  $("grilla").addEventListener("pointerover", (e) => {
+    const card = e.target.closest(".prod"); if (!card || pase?.card === card) return;
+    pararPase();
+    const p = productos.find((x) => x.id === card.dataset.p), L = p ? fotosDe(p) : [];
+    if (L.length < 2) return;
+    const box = card.querySelector(".p-foto");
+    const alt = document.createElement("img"); alt.className = "p-alt"; alt.alt = ""; alt.decoding = "async";
+    const dots = document.createElement("span"); dots.className = "p-dots"; dots.innerHTML = L.map((_, i) => `<i${i ? "" : ' class="on"'}></i>`).join("");
+    box.append(alt, dots);
+    pase = { card, alt, dots, i: 0 };
+    const mostrar = (i) => {
+      const f = L[i], yo = pase;
+      dots.querySelectorAll("i").forEach((d, j) => d.classList.toggle("on", j === i));
+      if (i === 0) { alt.classList.remove("ver"); return; }
+      alt.classList.remove("ver");
+      const poner = (src) => { if (pase !== yo || yo.i !== i) return; alt.src = src; alt.style.cssText = f.im ? pos(f.im) : ""; alt.classList.toggle("entera", !f.im); requestAnimationFrame(() => alt.classList.add("ver")); };
+      poner(f.thumb);
+      fotoGrande(f.id).then((s) => { if (s) poner(s); });
+    };
+    pase.t0 = setTimeout(() => { if (!pase || pase.card !== card) return; pase.i = 1; mostrar(1); pase.t = setInterval(() => { pase.i = (pase.i + 1) % L.length; mostrar(pase.i); }, 1400); }, 450);
+  });
+  $("grilla").addEventListener("pointerout", (e) => { if (pase && !pase.card.contains(e.relatedTarget)) pararPase(); });
 }
 $("btnMas").onclick = () => {
   const antes = mostrar; mostrar += tanda(); pintarGrilla();
@@ -265,13 +296,42 @@ function soltarFondo() {
 }
 function abrirCapa(id) { volverA = document.activeElement; $(id).hidden = false; trabarFondo(); $(id).querySelector(".cerrar").focus({ preventScroll: true }); }
 function cerrarCapa(id) { $(id).hidden = true; if ($("capaProd").hidden && $("capaCarro").hidden) soltarFondo(); volverA?.focus?.({ preventScroll: true }); }
+// Todas las fotos de un producto: la principal (con su encuadre) y las extra que se cargan en la app.
+const fotosDe = (p) => [
+  ...(okImg(p.imagen?.thumb) ? [{ id: p.id, thumb: p.imagen.thumb, im: p.imagen }] : []),
+  ...(p.fotosExtra || []).filter((f) => f?.k && okImg(f.thumb)).slice(0, 4).map((f) => ({ id: `${p.id}__${f.k}`, thumb: f.thumb, im: null }))
+];
+let galI = 0;
+function pintarGaleria(p) {
+  const L = fotosDe(p), box = $("fFoto"); galI = 0;
+  if (!L.length) { box.innerHTML = `<span class="sin" style="position:absolute;inset:0;display:grid;place-items:center;color:var(--linea)">${icoFoto}</span>`; return; }
+  const varias = L.length > 1;
+  box.innerHTML = `<div class="gal" ${varias ? `role="region" aria-roledescription="carrusel" aria-label="Fotos de ${esc(p.nombre)}"` : ""}><div class="gal-pista" id="galPista">${L.map((f, i) =>
+    `<div class="gal-s${f.im ? "" : " entera"}"${varias ? ` role="group" aria-label="Foto ${i + 1} de ${L.length}"` : ""}><img src="${f.thumb}" alt="${i ? "" : esc(p.nombre)}" style="${f.im ? pos(f.im) + ";" : ""}filter:blur(4px)" data-g="${esc(f.id)}" draggable="false"></div>`).join("")}</div>${varias
+    ? `<button type="button" class="gal-btn ant" aria-label="Foto anterior" data-gal="-1"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="gal-btn sig" aria-label="Foto siguiente" data-gal="1"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><div class="gal-dots">${L.map((_, i) => `<button type="button" data-gi="${i}" aria-label="Ver foto ${i + 1}"${i ? "" : ' aria-current="true"'}></button>`).join("")}</div>` : ""}</div>`;
+  box.querySelectorAll("img[data-g]").forEach((im) => fotoGrande(im.dataset.g).then((s) => { if (F.p?.id !== p.id || !im.isConnected) return; if (s) im.src = s; im.style.filter = ""; }));
+  const pista = $("galPista");
+  pista.addEventListener("scroll", () => {
+    const i = Math.round(pista.scrollLeft / Math.max(1, pista.clientWidth));
+    if (i !== galI) { galI = i; box.querySelectorAll(".gal-dots button").forEach((b, j) => b.toggleAttribute("aria-current", j === i)); }
+  }, { passive: true });
+}
+function irFoto(i) {
+  const pista = $("galPista"); if (!pista) return;
+  const n = pista.children.length; i = (i + n) % n;
+  pista.scrollTo({ left: i * pista.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+$("fFoto").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-gal]"); if (b) return irFoto(galI + +b.dataset.gal);
+  const d = e.target.closest("[data-gi]"); if (d) irFoto(+d.dataset.gi);
+});
+$("fFoto").addEventListener("keydown", (e) => { if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); irFoto(galI + (e.key === "ArrowRight" ? 1 : -1)); } });
 function abrirFicha(id) {
   const p = productos.find((x) => x.id === id); if (!p) return;
   F.p = p; F.q = 1;
   F.v = (p.variantes || []).find((v) => (+v.stock || 0) - enCarro(p.id, v.id) > 0) || p.variantes[0];
   $("fCat").textContent = catDe(p); $("fNom").textContent = p.nombre; if (dto(p)) $("fPrecio").innerHTML = `${money(precioFin(p))} <s>${money(p.precio)}</s> <span class="f-off">-${pctDto(p)}%</span>`; else $("fPrecio").textContent = conPrecio(p) ? money(p.precio) : "Precio a consultar por WhatsApp"; $("fPrecio").classList.toggle("consultar", !conPrecio(p)); const desc = String(p.descripcion || "").trim(); $("fDesc").textContent = desc; $("fDesc").hidden = !desc;
-  $("fFoto").innerHTML = okImg(p.imagen?.thumb) ? `<img src="${p.imagen.thumb}" alt="${esc(p.nombre)}" style="${pos(p.imagen)};filter:blur(4px)">` : `<span class="sin" style="position:absolute;inset:0;display:grid;place-items:center;color:var(--linea)">${icoFoto}</span>`;
-  if (okImg(p.imagen?.thumb)) fotoGrande(p.id).then((s) => { const im = $("fFoto").querySelector("img"); if (s && im && F.p?.id === p.id) { im.src = s; im.style.filter = ""; } else if (im) im.style.filter = ""; });
+  pintarGaleria(p);
   pintarFicha(); abrirCapa("capaProd");
 }
 function pintarFicha() {

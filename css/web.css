@@ -511,3 +511,27 @@ body.trabado{position:fixed;left:0;right:0;overflow:hidden}
 .mas[hidden]{display:none}
 .mas p{margin:0;color:var(--muted);font-size:14px}
 .mas .btn-borde{min-width:240px}
+
+/* Ficha: galería de fotos (la principal y las extra de la app) */
+.gal{position:absolute;inset:0}
+.gal-pista{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.gal-pista::-webkit-scrollbar{display:none}
+.gal-s{flex:0 0 100%;height:100%;position:relative;overflow:hidden;scroll-snap-align:center;scroll-snap-stop:always}
+.gal-s img{position:absolute;inset:0;user-select:none;-webkit-user-drag:none}
+.gal-s.entera img{transform:none!important;object-position:center!important}
+.gal-btn{position:absolute;top:50%;translate:0 -50%;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.92);box-shadow:0 2px 10px rgba(47,62,70,.15);display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .2s;z-index:2}
+.gal-btn svg{width:20px;height:20px;fill:none;stroke:var(--ink);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.gal-btn.ant{left:12px}.gal-btn.sig{right:12px}
+.f-foto:hover .gal-btn,.gal-btn:focus-visible{opacity:1}
+@media (hover:none){.gal-btn{display:none}}
+.gal-dots{position:absolute;left:0;right:0;bottom:12px;display:flex;justify-content:center;gap:6px;z-index:2}
+.gal-dots button{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:rgba(47,62,70,.25);cursor:pointer;transition:width .2s,background .2s}
+.gal-dots button[aria-current]{width:20px;border-radius:4px;background:var(--ink)}
+
+/* Tarjetas: pase de fotos al pasar el mouse */
+.p-foto .p-alt{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s ease;pointer-events:none;background:var(--foto)}
+.p-foto .p-alt.ver{opacity:1}
+.p-foto .p-alt.entera{transform:none!important;object-position:center!important}
+.p-dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:4px;pointer-events:none;z-index:2}
+.p-dots i{width:6px;height:6px;border-radius:50%;background:rgba(47,62,70,.25);transition:width .25s,background .25s}
+.p-dots i.on{width:14px;border-radius:3px;background:var(--ink)}
