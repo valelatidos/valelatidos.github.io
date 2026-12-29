@@ -43,7 +43,7 @@ export const CONFIG = {
     enlace: "https://instagram.com/valelatidos",
     puntos: ["Confección 100% artesanal", "Materiales nobles y duraderos", "Series limitadas y numeradas"],
     piezas: [
-      { nombre: "Neceser Hojas", producto: "Neceser Maru", titulo: "Edición N° 01 · Neceser Hojas", detalle: "Lienzo de algodón y herrajes de bronce", sello: "Edición de Autor", foto: "img/creaciones/neceser-hojas-taller.webp?v=2" },
+      { nombre: "Neceser Maru", producto: "Neceser Maru", titulo: "Edición N° 01 · Neceser Maru", detalle: "Lienzo de algodón y herrajes de bronce", sello: "Edición de Autor", foto: "img/creaciones/neceser-hojas-taller.webp?v=2" },
       { nombre: "", titulo: "El taller · Proceso de confección", foto: "img/creaciones/el-taller.webp?v=2" },
       { nombre: "Mochila Oliva", producto: "Mochila Urbana", titulo: "Mochila Lienzo Olive · Serie Limitada", foto: "img/creaciones/mochila-lienzo-olive.webp?v=2" }
     ]
