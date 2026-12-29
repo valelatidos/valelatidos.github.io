@@ -535,3 +535,10 @@ body.trabado{position:fixed;left:0;right:0;overflow:hidden}
 .p-dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:4px;pointer-events:none;z-index:2}
 .p-dots i{width:6px;height:6px;border-radius:50%;background:rgba(47,62,70,.25);transition:width .25s,background .25s}
 .p-dots i.on{width:14px;border-radius:3px;background:var(--ink)}
+
+/* Subdivisiones de una categoría (Medias, Cuellitos…) */
+.chips.subs{margin-top:4px}
+.chips.subs[hidden]{display:none}
+.chips.subs .chip{height:34px;padding:0 13px;font-size:13px;background:transparent}
+.chips.subs .chip[aria-pressed="true"]{background:var(--suave);border-color:var(--accent);color:var(--accent-2)}
+.chips.subs .chip[aria-pressed="true"] small{color:var(--accent-2)}

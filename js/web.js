@@ -3,7 +3,7 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-app.js";
 import { getFirestore, collection, doc, getDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
-import { CONFIG } from "./config.js?v=26";
+import { CONFIG } from "./config.js?v=27";
 
 const db = getFirestore(initializeApp(firebaseConfig));
 const $ = (id) => document.getElementById(id);
@@ -19,7 +19,7 @@ let productos = [], cargado = false;
 let fotosCat = new Map();
 // Mismo nombre corto que usa la app para las fotos de categorías (Lencería → lenceria).
 const slugCat = (c) => String(c).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const S = { cat: "", q: "", orden: "rel" };
+const S = { cat: "", q: "", orden: "rel", sub: "", subDe: "" };
 
 /* ---------------- Fotos ---------------- */
 const pos = (im) => { const x = im?.x ?? 50, y = im?.y ?? 50, z = im?.z ?? 1; return `object-position:${x}% ${y}%;transform:scale(${z});transform-origin:${x}% ${y}%`; };
@@ -182,18 +182,36 @@ function tarjeta(p, extra) {
       <div class="p-txt"><small>${esc(catDe(p))}</small><h3>${esc(p.nombre)}</h3><div class="p-pie">${conPrecio(p) ? `<b>${money(precioFin(p))}</b>${dto(p) ? `<s>${money(p.precio)}</s>` : ""}` : '<b class="consultar">Consultar por WhatsApp</b>'}${unico ? "" : `<span class="mods">${mods} ${mods === 1 ? "modelo" : "modelos"}</span>`}</div></div>
     </button>`;
 }
-function elegirCat(c) { S.cat = norm(c) === norm(S.cat) ? "" : c; pintarChips(); pintarGrilla(); }
+function elegirCat(c) { S.sub = ""; S.cat = norm(c) === norm(S.cat) ? "" : c; pintarChips(); pintarGrilla(); }
+// Subdivisiones de la categoría elegida (config.js → subcategorias), según el comienzo del código del producto.
+const codigoDe = (p) => String(p.codigo || p.variantes?.[0]?.sku || "").trim().toUpperCase();
+const prefijo = (p) => codigoDe(p).split("-")[0];
+const subsDe = (cat) => { const k = Object.keys(CONFIG.subcategorias || {}).find((c) => norm(c) === norm(cat)); return k ? CONFIG.subcategorias[k] : []; };
+const subActiva = () => (S.sub && norm(S.subDe) === norm(S.cat) ? subsDe(S.cat).find((x) => x.codigo.toUpperCase() === S.sub) : null);
+function pintarSubs() {
+  const box = $("subChips"), en = S.cat ? productos.filter((p) => norm(catDe(p)) === norm(S.cat)) : [];
+  const L = subsDe(S.cat).map((x) => ({ ...x, n: en.filter((p) => prefijo(p) === x.codigo.toUpperCase()).length })).filter((x) => x.n > 0);
+  if (!L.length) { box.hidden = true; box.innerHTML = ""; return; }
+  const act = subActiva();
+  box.hidden = false;
+  box.innerHTML = `<button class="chip" data-sub="" aria-pressed="${!act}">Todas<small>${en.length}</small></button>` +
+    L.map((x) => `<button class="chip" data-sub="${esc(x.codigo.toUpperCase())}" aria-pressed="${act?.codigo.toUpperCase() === x.codigo.toUpperCase()}">${esc(x.nombre)}<small>${x.n}</small></button>`).join("");
+}
+$("subChips").onclick = (e) => { const b = e.target.closest("[data-sub]"); if (!b) return; S.sub = b.dataset.sub; S.subDe = S.cat; pintarSubs(); pintarGrilla(); };
 function pintarChips() {
   const L = categorias().filter((c) => c.n > 0);
   $("chips").innerHTML = `<button class="chip" data-chip="" aria-pressed="${!S.cat}">Todos<small>${productos.length}</small></button>` +
     L.map((c) => `<button class="chip" data-chip="${esc(c.nombre)}" aria-pressed="${norm(S.cat) === norm(c.nombre)}">${esc(c.nombre)}<small>${c.n}</small></button>`).join("");
+  pintarSubs();
 }
-$("chips").onclick = (e) => { const b = e.target.closest("[data-chip]"); if (!b) return; S.cat = b.dataset.chip; pintarChips(); pintarGrilla(); };
+$("chips").onclick = (e) => { const b = e.target.closest("[data-chip]"); if (!b) return; S.cat = b.dataset.chip; S.sub = ""; pintarChips(); pintarGrilla(); };
 
 function filtrados() {
+  const sub = subActiva()?.codigo.toUpperCase() || "";
   const w = norm(S.q).split(/\s+/).filter(Boolean);
   let L = productos.filter((p) => {
     if (S.cat && norm(catDe(p)) !== norm(S.cat)) return false;
+    if (sub && prefijo(p) !== sub) return false;
     const t = norm(`${p.nombre} ${p.categoria} ${p.descripcion || ""} ${(p.variantes || []).map((v) => v.nombre + " " + (v.sku || "")).join(" ")}`);
     return w.every((x) => t.includes(x));
   });
@@ -213,11 +231,11 @@ function pintarGrilla() {
   $("masBox").hidden = true;
   if (!cargado) { $("grilla").innerHTML = Array.from({ length: 8 }, () => '<div><div class="esq"></div><div class="esq-t"></div></div>').join(""); return; }
   const L = filtrados();
-  $("res").textContent = !productos.length ? "" : (S.q || S.cat) ? `${L.length === 1 ? "1 producto" : L.length + " productos"}${S.cat ? " en " + S.cat : ""}${S.q ? ` para “${S.q.trim()}”` : ""}` : "";
+  $("res").textContent = !productos.length ? "" : (S.q || S.cat) ? `${L.length === 1 ? "1 producto" : L.length + " productos"}${S.cat ? " en " + S.cat + (subActiva() ? " · " + subActiva().nombre : "") : ""}${S.q ? ` para “${S.q.trim()}”` : ""}` : "";
   if (!productos.length) { $("grilla").innerHTML = '<div class="vacio"><b>Muy pronto vas a ver los productos acá</b>Mientras tanto, escribinos por WhatsApp o Instagram.</div>'; return; }
   if (!L.length) { $("grilla").innerHTML = `<div class="vacio"><b>No encontramos productos</b>Probá con otra palabra${S.cat ? " o mirá todas las categorías" : ""}.<br><br><button class="btn-borde" data-limpiar>Ver todos</button></div>`; return; }
   pararPase();
-  const clave = `${S.q}|${S.cat}|${S.orden}`;
+  const clave = `${S.q}|${S.cat}|${subActiva()?.codigo || ""}|${S.orden}`;
   if (clave !== claveVista) { claveVista = clave; mostrar = tanda(); }
   const enTodos = !S.q && !S.cat, V = enTodos ? L.slice(0, mostrar) : L;
   $("grilla").innerHTML = V.map((p) => tarjeta(p, "")).join("");

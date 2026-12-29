@@ -53,6 +53,22 @@ export const CONFIG = {
   // Categorías de producción propia: sus productos llevan la etiqueta "Producción propia"
   // y aparecen en la sección "Telas de autor".
   propias: ["Telas"],
+  // Subdivisiones dentro de una categoría. Cada producto entra según cómo empieza su código en la app
+  // (por ejemplo PEL-004 → Peluche). Los que no coinciden se ven igual en "Todas".
+  subcategorias: {
+    Medias: [
+      { nombre: "3/4", codigo: "3/4" },
+      { nombre: "Antideslizantes", codigo: "ANT" },
+      { nombre: "Medias cortas", codigo: "CORT" },
+      { nombre: "Peluche", codigo: "PEL" },
+      { nombre: "Soquetes", codigo: "SOQ" }
+    ],
+    Cuellitos: [
+      { nombre: "Adulto", codigo: "ADUL" },
+      { nombre: "Bebé", codigo: "BEBE" },
+      { nombre: "Estándar", codigo: "EST" }
+    ]
+  },
 
   // Categorías del inicio. "nombre" tiene que ser igual a la categoría que se
   // usa en la app (no importan mayúsculas). El orden de acá es el de la web.
