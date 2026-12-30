@@ -147,9 +147,19 @@ $("crGaleria").onclick = (e) => {
 const BASE_P = { ...(CONFIG.portada || {}) }, BASE_CR = JSON.parse(JSON.stringify(CONFIG.creaciones || {}));
 let webClave = "sin-cargar";
 let webMenu = null, webMenuCats = null; // orden del menú ☰ elegido en la app
+// Las fotos de la portada pueden venir en partes (fotos/_web-hero, _web-hero-1, …): se unen acá.
+const fotosWeb = new Map();
 function fotoWeb(id, version) {
   if (!version) return Promise.resolve(null);
-  return fotoGrande(`${id}?${version}`, id);
+  const k = `${id}?${version}`;
+  if (!fotosWeb.has(k)) fotosWeb.set(k, (async () => {
+    const d0 = (await getDoc(doc(db, "fotos", id))).data(); if (!d0?.data) return null;
+    const n = Math.max(1, Math.min(12, +d0.partes || 1)), resto = [];
+    for (let i = 1; i < n; i++) resto.push(getDoc(doc(db, "fotos", `${id}-${i}`)).then((x) => x.data()?.data || ""));
+    const s = d0.data + (await Promise.all(resto)).join("");
+    return okImg(s) ? s : null;
+  })().catch(() => null));
+  return fotosWeb.get(k);
 }
 async function aplicarWeb(d) {
   const clave = d ? JSON.stringify({ ...d, actualizado: null }) : "";
@@ -186,7 +196,7 @@ async function aplicarWeb(d) {
 let webLista = false;
 function listaWeb() { if (webLista) return; webLista = true; document.body.classList.remove("web-espera"); }
 document.body.classList.add("web-espera");
-setTimeout(listaWeb, 1500);
+setTimeout(listaWeb, 2500);
 
 /* ---------------- Categorías ---------------- */
 function categorias() {
