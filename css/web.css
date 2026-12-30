@@ -573,3 +573,18 @@ body.trabado{position:fixed;left:0;right:0;overflow:hidden}
 .web-espera #inicio .h-copy,.web-espera #inicio .h-media,.web-espera #creaciones .cr-in{opacity:0}
 #inicio .h-copy,#inicio .h-media,#creaciones .cr-in{transition:opacity .35s ease}
 .h-zona[hidden]{display:none}
+
+/* Lupa: recuadro blanco que se abre debajo de los íconos */
+.cab-acc{position:relative}
+.busca-pop{position:absolute;top:calc(100% + 14px);right:0;width:min(340px,calc(100vw - 20px));display:flex;align-items:center;gap:4px;padding:6px 6px 6px 18px;background:#fff;border:1px solid var(--borde);border-radius:14px;box-shadow:0 16px 36px -18px rgba(47,62,70,.45);z-index:5;animation:busca-ve .18s ease-out}
+.busca-pop[hidden]{display:none}
+@keyframes busca-ve{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.busca-in{flex:1;min-width:0;height:40px;border:0;outline:none;background:transparent;font:inherit;font-size:15px;color:var(--ink)}
+.busca-in::placeholder{color:#A5ACB0}
+.busca-in::-webkit-search-cancel-button{display:none}
+.busca-ir{flex:none;width:40px;height:40px;border:0;border-radius:10px;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.busca-ir:hover{background:var(--card)}
+.busca-ir svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round}
+.busca-pop:focus-within{border-color:var(--accent)}
+@media (prefers-reduced-motion:reduce){.busca-pop{animation:none}}
+@media (max-width:760px){.busca-pop{top:calc(100% + 10px);right:-4px}}

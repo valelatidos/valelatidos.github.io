@@ -335,15 +335,19 @@ $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur
 $("orden").onchange = () => { S.orden = $("orden").value; pintarGrilla(); };
 let tQc = 0;
 $("qCab").addEventListener("input", () => { clearTimeout(tQc); tQc = setTimeout(() => { $("q").value = $("qCab").value; S.q = $("qCab").value; pintarGrilla(); }, 150); });
-$("qCab").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); $("qCab").blur(); $("productos").scrollIntoView(); } });
-$("q").addEventListener("input", () => { $("qCab").value = $("q").value; });
-$("btnBuscar").onclick = () => {
-  if (matchMedia("(max-width:760px)").matches) { $("productos").scrollIntoView(); setTimeout(() => $("q").focus({ preventScroll: true }), 350); return; }
-  const box = $("buscaBox"), abrir = !box.classList.contains("abierta");
-  box.classList.toggle("abierta", abrir); $("btnBuscar").setAttribute("aria-expanded", abrir);
-  if (abrir) setTimeout(() => $("qCab").focus(), 50);
-};
-$("qCab").addEventListener("blur", () => { if (!$("qCab").value.trim()) { $("buscaBox").classList.remove("abierta"); $("btnBuscar").setAttribute("aria-expanded", false); } });
+// Lupa de la barra: abre un recuadro blanco con "¿Qué estás buscando?"
+function busca(abrir) {
+  $("buscaBox").hidden = !abrir; $("btnBuscar").setAttribute("aria-expanded", abrir);
+  if (abrir) setTimeout(() => $("qCab").focus(), 30);
+}
+function irABuscar() { busca(false); $("productos").scrollIntoView(); }
+$("btnBuscar").onclick = (e) => { e.stopPropagation(); busca($("buscaBox").hidden); };
+$("buscaIr").onclick = irABuscar;
+$("qCab").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); $("qCab").blur(); irABuscar(); }
+  else if (e.key === "Escape") { e.stopPropagation(); busca(false); $("btnBuscar").focus(); }
+});
+document.addEventListener("click", (e) => { if (!$("buscaBox").hidden && !e.target.closest("#buscaBox, #btnBuscar")) busca(false); });
 
 /* ---------------- Ficha de producto ---------------- */
 const F = { p: null, v: null, q: 1 };
