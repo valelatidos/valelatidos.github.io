@@ -146,6 +146,7 @@ $("crGaleria").onclick = (e) => {
 // Si no hay nada guardado, se usa lo de config.js. Los lugares y el diseño no cambian.
 const BASE_P = { ...(CONFIG.portada || {}) }, BASE_CR = JSON.parse(JSON.stringify(CONFIG.creaciones || {}));
 let webClave = "sin-cargar";
+let webMenu = null, webMenuCats = null; // orden del menú ☰ elegido en la app
 function fotoWeb(id, version) {
   if (!version) return Promise.resolve(null);
   return fotoGrande(`${id}?${version}`, id);
@@ -178,6 +179,7 @@ async function aplicarWeb(d) {
   if (hero) { nP.foto = hero; nP.alt = nP.producto ? `Foto de ${nP.producto}` : "Pieza de Vale Latidos"; }
   pz.forEach((f, i) => { if (f) nCR.piezas[i].foto = f; });
   P = nP; CR = nCR; PZ = (CR.piezas || []).filter((x) => x.foto);
+  webMenu = Array.isArray(d?.menu) ? d.menu : null; webMenuCats = Array.isArray(d?.menuCats) ? d.menuCats : null;
   pintarPortada(); pintarCreaciones(); listaWeb();
 }
 // Mientras llega lo de la app, la portada y Creaciones esperan (como mucho 1,5 s) para no mostrar la versión vieja un instante.
@@ -594,7 +596,8 @@ document.addEventListener("keydown", (e) => {
 // Menú lateral (botón ☰ arriba a la izquierda)
 const flecha = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 function armarMenu() {
-  const cats = categorias().filter((c) => c.n > 0 || !productos.length);
+  let cats = categorias().filter((c) => c.n > 0 || !productos.length);
+  if (webMenuCats) { const pos = (c) => { const i = webMenuCats.findIndex((x) => norm(x) === norm(c.nombre)); return i < 0 ? 999 : i; }; cats = cats.map((c, i) => [c, i]).sort((a, b) => pos(a[0]) - pos(b[0]) || a[1] - b[1]).map((x) => x[0]); }
   const item = (c) => {
     const en = productos.filter((p) => norm(catDe(p)) === norm(c.nombre));
     const subs = subsDe(c.nombre).filter((x) => en.some((p) => prefijo(p) === x.codigo.toUpperCase()));
@@ -603,11 +606,15 @@ function armarMenu() {
       <div class="m-sub" hidden><a href="#productos" data-mcat="${esc(c.nombre)}">Ver todo en ${esc(c.nombre)}</a>${subs.map((x) =>
         `<a href="#productos" data-mcat="${esc(c.nombre)}" data-msub="${esc(x.codigo.toUpperCase())}">${esc(x.nombre)}</a>`).join("")}</div>`;
   };
-  $("mLista").innerHTML = `<a href="#inicio">Inicio</a>
-    <button type="button" class="m-abre" aria-expanded="false">Categorías${flecha}</button>
-    <div class="m-sub" hidden><a href="#productos" data-mcat="">Ver todo el catálogo</a>${cats.map(item).join("")}</div>
-    <a href="#creaciones">Creaciones del Autor</a>
-    <a href="#contacto">Contacto</a>`;
+  const partes = {
+    inicio: '<a href="#inicio">Inicio</a>',
+    categorias: `<button type="button" class="m-abre" aria-expanded="false">Categorías${flecha}</button>
+    <div class="m-sub" hidden><a href="#productos" data-mcat="">Ver todo el catálogo</a>${cats.map(item).join("")}</div>`,
+    creaciones: '<a href="#creaciones">Creaciones del Autor</a>',
+    contacto: '<a href="#contacto" class="m-fin">Contacto</a>'
+  };
+  const orden = [...(webMenu || []).filter((k) => partes[k]), ...Object.keys(partes)].filter((k, i, A) => A.indexOf(k) === i);
+  $("mLista").innerHTML = orden.map((k) => partes[k]).join("");
 }
 function menu(abrir) {
   const c = $("capaMenu");
