@@ -13,21 +13,20 @@
 <meta property="og:image" content="img/coleccion/bolso-hojas.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..600;1,9..144,300..500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/web.css?v=49">
+<link rel="stylesheet" href="css/web.css?v=50">
 </head>
 <body>
 <a class="saltar" href="#productos">Ir a los productos</a>
 
 <header class="cab vl-header flota" id="cab">
   <div class="cab-in">
-    <button class="ic solo-cel" id="btnMenu" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button>
-    <nav class="menu vl-nav" id="menu" aria-label="Principal">
-      <a href="#creaciones">Creaciones del Autor</a>
-      <a href="#categorias">Categorías</a>
-      <a href="#productos" class="solo-menu">Catálogo</a>
-      <a href="#como-pedir" class="solo-menu">Cómo pedir</a>
-      <a href="#contacto" class="solo-menu">Contacto</a>
-    </nav>
+    <div class="cab-izq">
+      <button class="ic" id="btnMenu" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="capaMenu"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h16"/></svg></button>
+      <nav class="menu vl-nav" id="menu" aria-label="Principal">
+        <a href="#creaciones">Creaciones del Autor</a>
+        <a href="#categorias">Categorías</a>
+      </nav>
+    </div>
     <a class="marca vl-brand" href="#inicio" aria-label="Vale Latidos, inicio"><img src="img/logo.png" alt="Vale Latidos" class="vl-logo" width="640" height="308"></a>
     <div class="cab-acc vl-actions">
       <label class="vl-search-box" id="buscaBox"><input class="vl-search" id="qCab" type="search" placeholder="Buscar..." aria-label="Buscar productos" autocomplete="off" enterkeyhint="search"></label>
@@ -37,6 +36,14 @@
     </div>
   </div>
 </header>
+
+<!-- Menú lateral: Inicio, Categorías (con sus subdivisiones) y Contacto -->
+<div class="capa-menu" id="capaMenu" hidden>
+  <aside class="cajon" role="dialog" aria-modal="true" aria-label="Menú">
+    <button class="cerrar-m" type="button" id="menuCerrar" aria-label="Cerrar menú"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    <nav class="m-lista" id="mLista" aria-label="Menú"></nav>
+  </aside>
+</div>
 
 <main>
   <!-- Portada -->
@@ -186,6 +193,6 @@
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
-<script type="module" src="js/web.js?v=52"></script>
+<script type="module" src="js/web.js?v=53"></script>
 </body>
 </html>

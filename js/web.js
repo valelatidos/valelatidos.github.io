@@ -445,11 +445,46 @@ for (const id of ["capaProd", "capaCarro"]) {
 document.addEventListener("keydown", (e) => {
   if (e.key !== "Escape") return;
   if (!$("capaProd").hidden) cerrarCapa("capaProd"); else if (!$("capaCarro").hidden) cerrarCapa("capaCarro");
-  else if ($("menu").classList.contains("abierto")) menu(false);
+  else if (!$("capaMenu").hidden) menu(false);
 });
-function menu(abrir) { $("menu").classList.toggle("abierto", abrir); $("btnMenu").setAttribute("aria-expanded", abrir); }
-$("btnMenu").onclick = () => menu(!$("menu").classList.contains("abierto"));
-$("menu").onclick = (e) => { if (e.target.closest("a")) menu(false); };
+// Menú lateral (botón ☰ arriba a la izquierda)
+const flecha = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+function armarMenu() {
+  const cats = categorias().filter((c) => c.n > 0 || !productos.length);
+  const item = (c) => {
+    const en = productos.filter((p) => norm(catDe(p)) === norm(c.nombre));
+    const subs = subsDe(c.nombre).filter((x) => en.some((p) => prefijo(p) === x.codigo.toUpperCase()));
+    if (!subs.length) return `<a href="#productos" data-mcat="${esc(c.nombre)}">${esc(c.nombre)}</a>`;
+    return `<button type="button" class="m-abre" aria-expanded="false">${esc(c.nombre)}${flecha}</button>
+      <div class="m-sub" hidden><a href="#productos" data-mcat="${esc(c.nombre)}">Ver todo en ${esc(c.nombre)}</a>${subs.map((x) =>
+        `<a href="#productos" data-mcat="${esc(c.nombre)}" data-msub="${esc(x.codigo.toUpperCase())}">${esc(x.nombre)}</a>`).join("")}</div>`;
+  };
+  $("mLista").innerHTML = `<a href="#inicio">Inicio</a>
+    <button type="button" class="m-abre" aria-expanded="false">Categorías${flecha}</button>
+    <div class="m-sub" hidden><a href="#productos" data-mcat="">Ver todo el catálogo</a>${cats.map(item).join("")}</div>
+    <a href="#contacto">Contacto</a>`;
+}
+function menu(abrir) {
+  const c = $("capaMenu");
+  if (abrir) { armarMenu(); volverMenu = document.activeElement; c.hidden = false; trabarFondo(); requestAnimationFrame(() => c.classList.add("abierto")); $("menuCerrar").focus({ preventScroll: true }); }
+  else if (!c.hidden) { c.classList.remove("abierto"); c.hidden = true; if ($("capaProd").hidden && $("capaCarro").hidden) soltarFondo(); volverMenu?.focus?.({ preventScroll: true }); }
+  $("btnMenu").setAttribute("aria-expanded", !!abrir);
+}
+let volverMenu = null;
+$("btnMenu").onclick = () => menu(true);
+$("menuCerrar").onclick = () => menu(false);
+$("capaMenu").addEventListener("click", (e) => {
+  if (e.target === $("capaMenu")) return menu(false);
+  const ab = e.target.closest(".m-abre");
+  if (ab) { const abierto = ab.getAttribute("aria-expanded") === "true"; ab.setAttribute("aria-expanded", !abierto); ab.nextElementSibling.hidden = abierto; return; }
+  const a = e.target.closest("a"); if (!a) return;
+  if (a.hasAttribute("data-mcat")) {
+    e.preventDefault();
+    S.cat = a.dataset.mcat; S.sub = a.dataset.msub || ""; S.subDe = S.cat; S.q = ""; $("q").value = $("qCab").value = "";
+    pintarChips(); pintarGrilla(); menu(false);
+    $("productos").scrollIntoView();
+  } else menu(false);
+});
 addEventListener("scroll", () => $("cab").classList.toggle("sombra", scrollY > 8), { passive: true });
 
 let tAviso = 0;

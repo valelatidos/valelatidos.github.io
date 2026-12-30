@@ -542,3 +542,29 @@ body.trabado{position:fixed;left:0;right:0;overflow:hidden}
 .chips.subs .chip{height:34px;padding:0 13px;font-size:13px;background:transparent}
 .chips.subs .chip[aria-pressed="true"]{background:var(--suave);border-color:var(--accent);color:var(--accent-2)}
 .chips.subs .chip[aria-pressed="true"] small{color:var(--accent-2)}
+
+/* Barra: botón de menú a la izquierda (compu y celular) */
+.cab-izq{display:flex;align-items:center;gap:18px;justify-self:start;min-width:0}
+#btnMenu{display:grid!important}
+@media (max-width:760px){ .cab-izq .menu{display:none} }
+
+/* Menú lateral */
+.capa-menu{position:fixed;inset:0;z-index:60;background:rgba(47,62,70,0);transition:background .25s;overscroll-behavior:contain}
+.capa-menu[hidden]{display:none}
+.capa-menu.abierto{background:rgba(47,62,70,.35)}
+.cajon{position:absolute;top:0;bottom:0;left:0;width:min(86vw,360px);background:var(--bg);box-shadow:12px 0 40px rgba(47,62,70,.18);padding:64px 24px calc(24px + env(safe-area-inset-bottom));overflow-y:auto;overscroll-behavior:contain;transform:translateX(-100%);transition:transform .28s cubic-bezier(.2,.7,.2,1)}
+.capa-menu.abierto .cajon{transform:none}
+.cerrar-m{position:absolute;top:14px;right:14px;width:44px;height:44px;border:0;background:transparent;border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.cerrar-m:hover{background:var(--card)}
+.cerrar-m svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.m-lista{display:flex;flex-direction:column}
+.m-lista a,.m-abre{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;padding:10px 0;border:0;background:none;font:inherit;font-size:17px;color:var(--ink);text-decoration:none;text-align:left;cursor:pointer}
+.m-lista a:hover,.m-abre:hover{color:var(--accent-2)}
+.m-abre svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;color:var(--muted);transition:transform .2s}
+.m-abre[aria-expanded="true"] svg{transform:rotate(180deg)}
+.m-sub{display:flex;flex-direction:column;padding-left:18px}
+.m-sub[hidden]{display:none}
+.m-sub a,.m-sub .m-abre{font-size:16px;min-height:44px}
+.m-sub .m-sub a{font-size:15px;color:var(--muted);min-height:40px}
+.m-lista>a:last-child{border-top:1px solid var(--linea);margin-top:8px;padding-top:16px}
+@media (prefers-reduced-motion:reduce){.cajon,.capa-menu{transition:none}}
