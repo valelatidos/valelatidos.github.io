@@ -588,3 +588,20 @@ body.trabado{position:fixed;left:0;right:0;overflow:hidden}
 .cab-ic{display:flex;align-items:center;gap:2px}
 /* Celular: solo la lupa (lleva al buscador del catálogo) */
 @media (max-width:760px){ .busca-barra{display:none} }
+
+/* Sugerencias del buscador */
+.busca-barra{position:relative}
+.sugs{position:absolute;top:calc(100% + 10px);right:-1px;width:max(100%,380px);max-height:min(70vh,520px);overflow-y:auto;background:#fff;border:1px solid var(--borde);border-radius:14px;box-shadow:0 20px 40px -20px rgba(47,62,70,.45);padding:8px;z-index:6;text-align:left}
+.sugs[hidden]{display:none}
+.sg-t{margin:6px 10px 4px;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.sugs button{display:flex;align-items:center;gap:12px;width:100%;border:0;background:none;border-radius:10px;padding:8px 10px;font:inherit;color:var(--ink);text-align:left;cursor:pointer}
+.sugs button:hover,.sugs button:focus-visible{background:var(--card);outline:none}
+.sg-c{justify-content:space-between;font-size:14.5px;font-weight:500}
+.sg-c small{color:var(--muted);font-weight:400}
+.sg-f{flex:none;width:44px;height:44px;border-radius:8px;overflow:hidden;background:var(--foto)}
+.sg-f img{width:100%;height:100%;object-fit:cover;display:block}
+.sg-n{display:flex;flex-direction:column;min-width:0}
+.sg-n b{font-weight:500;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg-n small{color:var(--muted);font-size:12.5px}
+.sugs .sg-ver{justify-content:center;margin-top:4px;border-top:1px solid var(--linea);border-radius:0 0 10px 10px;color:var(--accent-2);font-weight:600;font-size:14px;padding:12px}
+.sg-vacio{margin:10px;color:var(--muted);font-size:14px}
