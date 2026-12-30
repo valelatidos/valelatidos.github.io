@@ -338,6 +338,8 @@ $("qCab").addEventListener("input", () => { clearTimeout(tQc); tQc = setTimeout(
 // Buscador de la barra: siempre visible. Enter o la lupa llevan a los resultados.
 function irABuscar() { $("qCab").blur(); $("productos").scrollIntoView(); }
 $("buscaIr").onclick = irABuscar;
+// Celular: solo la lupa. Lleva al buscador del catálogo.
+$("btnLupa").onclick = () => { $("productos").scrollIntoView(); setTimeout(() => $("q").focus({ preventScroll: true }), 350); };
 $("qCab").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); irABuscar(); } });
 
 /* ---------------- Ficha de producto ---------------- */
