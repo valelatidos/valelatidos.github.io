@@ -507,6 +507,7 @@ function armarMenu() {
   $("mLista").innerHTML = `<a href="#inicio">Inicio</a>
     <button type="button" class="m-abre" aria-expanded="false">Categorías${flecha}</button>
     <div class="m-sub" hidden><a href="#productos" data-mcat="">Ver todo el catálogo</a>${cats.map(item).join("")}</div>
+    <a href="#creaciones">Creaciones del Autor</a>
     <a href="#contacto">Contacto</a>`;
 }
 function menu(abrir) {
