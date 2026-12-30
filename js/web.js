@@ -335,19 +335,10 @@ $("q").addEventListener("keydown", (e) => { if (e.key === "Enter") e.target.blur
 $("orden").onchange = () => { S.orden = $("orden").value; pintarGrilla(); };
 let tQc = 0;
 $("qCab").addEventListener("input", () => { clearTimeout(tQc); tQc = setTimeout(() => { $("q").value = $("qCab").value; S.q = $("qCab").value; pintarGrilla(); }, 150); });
-// Lupa de la barra: abre un recuadro blanco con "¿Qué estás buscando?"
-function busca(abrir) {
-  $("buscaBox").hidden = !abrir; $("btnBuscar").setAttribute("aria-expanded", abrir);
-  if (abrir) setTimeout(() => $("qCab").focus(), 30);
-}
-function irABuscar() { busca(false); $("productos").scrollIntoView(); }
-$("btnBuscar").onclick = (e) => { e.stopPropagation(); busca($("buscaBox").hidden); };
+// Buscador de la barra: siempre visible. Enter o la lupa llevan a los resultados.
+function irABuscar() { $("qCab").blur(); $("productos").scrollIntoView(); }
 $("buscaIr").onclick = irABuscar;
-$("qCab").addEventListener("keydown", (e) => {
-  if (e.key === "Enter") { e.preventDefault(); $("qCab").blur(); irABuscar(); }
-  else if (e.key === "Escape") { e.stopPropagation(); busca(false); $("btnBuscar").focus(); }
-});
-document.addEventListener("click", (e) => { if (!$("buscaBox").hidden && !e.target.closest("#buscaBox, #btnBuscar")) busca(false); });
+$("qCab").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); irABuscar(); } });
 
 /* ---------------- Ficha de producto ---------------- */
 const F = { p: null, v: null, q: 1 };
