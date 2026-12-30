@@ -269,25 +269,34 @@ function casi(a, b) { // ¿difieren en una letra como mucho?
   }
   return d + (a.length - i) + (b.length - j) <= 1;
 }
-// Cuánto coincide una palabra buscada con un texto: 3 empieza igual, 2 la contiene, 1 con un error de tipeo, 0 nada.
+// Cuánto coincide una palabra buscada con un texto: 3 palabra igual (o su plural), 2 empieza igual, 1.5 la contiene, 1 con un error de tipeo, 0 nada.
 function coincide(x, texto) {
-  const rx = raiz(x); let mejor = 0;
+  const rx = raiz(x), sx = suena(rx); let mejor = 0;
   for (const w of palabras(texto)) {
     const rw = raiz(w);
-    if (w.startsWith(x) || rw.startsWith(rx) || rx.startsWith(rw) && rw.length >= 4) return 3;
-    if (rx.length >= 3 && w.includes(rx)) mejor = Math.max(mejor, 2);
+    if (w === x || rw === rx || suena(rw) === sx) return 3;
+    if (w.startsWith(x) || rw.startsWith(rx)) mejor = Math.max(mejor, 2);
+    else if (rx.length >= 3 && w.includes(rx)) mejor = Math.max(mejor, 1.5);
     else if (rx.length >= 4) {
-      const sx = suena(rx), sw = suena(rw);
+      const sw = suena(rw);
       if (sw.startsWith(sx) || casi(sx, sw) || casi(sx, sw.slice(0, sx.length))) mejor = Math.max(mejor, 1);
     }
   }
   return mejor;
 }
+// Si lo buscado es justo una categoría (o uno de sus tipos), manda la categoría:
+// los productos de otras categorías solo aparecen si tienen esa misma palabra en el nombre.
+function catsBuscadas(ws) {
+  if (!ws.length) return null;
+  const L = categorias().filter((c) => ws.every((x) => coincide(x, `${c.nombre} ${subsDe(c.nombre).map((y) => y.nombre).join(" ")}`) === 3)).map((c) => norm(c.nombre));
+  return L.length ? new Set(L) : null;
+}
+const pasaCat = (p, ws, cats) => !cats || cats.has(norm(catDe(p))) || ws.every((x) => coincide(x, p.nombre) === 3);
 const subDeProd = (p) => subsDe(catDe(p)).find((x) => x.codigo.toUpperCase() === prefijo(p))?.nombre || "";
 // Puntaje de un producto para lo que se busca (0 = no aparece). Pesa más el nombre que la categoría o la descripción.
 function puntaje(p, ws) {
   if (!ws.length) return 1;
-  const campos = [[p.nombre, 4], [`${catDe(p)} ${subDeProd(p)}`, 3], [`${p.descripcion || ""} ${(p.variantes || []).map((v) => `${v.nombre} ${v.sku || ""}`).join(" ")} ${codigoDe(p)}`, 1]];
+  const campos = [[p.nombre, 4], [`${catDe(p)} ${subDeProd(p)}`, 5], [`${p.descripcion || ""} ${(p.variantes || []).map((v) => `${v.nombre} ${v.sku || ""}`).join(" ")} ${codigoDe(p)}`, 1]];
   let tot = 0;
   for (const x of ws) {
     let m = 0;
@@ -299,8 +308,9 @@ function puntaje(p, ws) {
 }
 function filtrados() {
   const sub = subActiva()?.codigo.toUpperCase() || "";
-  const w = palabras(S.q), pts = new Map();
+  const w = palabras(S.q), pts = new Map(), cb = catsBuscadas(w);
   let L = productos.filter((p) => {
+    if (!pasaCat(p, w, cb)) return false;
     if (S.cat && norm(catDe(p)) !== norm(S.cat)) return false;
     if (sub && prefijo(p) !== sub) return false;
     const n = puntaje(p, w); if (n) pts.set(p.id, n);
@@ -400,7 +410,8 @@ function sugerir() {
       if (n && (esCat || ws.every((w) => coincide(w, `${c.nombre} ${x.nombre}`)) && ws.some((w) => coincide(w, x.nombre)))) cats.push({ cat: c.nombre, sub: x.codigo.toUpperCase(), txt: `${c.nombre} › ${x.nombre}`, n });
     }
   }
-  const prods = productos.map((p) => [p, puntaje(p, ws)]).filter(([, n]) => n).sort((a, b) => b[1] - a[1] || (stockDe(b[0]) > 0) - (stockDe(a[0]) > 0));
+  const cb = catsBuscadas(ws);
+  const prods = productos.filter((p) => pasaCat(p, ws, cb)).map((p) => [p, puntaje(p, ws)]).filter(([, n]) => n).sort((a, b) => b[1] - a[1] || (stockDe(b[0]) > 0) - (stockDe(a[0]) > 0));
   const total = prods.length;
   box.innerHTML = (cats.length ? `<p class="sg-t">Categorías</p>${cats.slice(0, 7).map((c) => `<button type="button" class="sg-c" data-sc="${esc(c.cat)}" data-ss="${esc(c.sub)}">${esc(c.txt)}<small>${c.n}</small></button>`).join("")}` : "")
     + (total ? `<p class="sg-t">Productos</p>${prods.slice(0, 5).map(([p]) => `<button type="button" class="sg-p" data-sp="${esc(p.id)}"><span class="sg-f">${okImg(p.imagen?.thumb) ? `<img src="${p.imagen.thumb}" alt="">` : ""}</span><span class="sg-n"><b>${esc(p.nombre)}</b><small>${esc(catDe(p))}${conPrecio(p) ? " · " + money(precioFin(p)) : ""}</small></span></button>`).join("")}
