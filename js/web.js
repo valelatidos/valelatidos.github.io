@@ -25,8 +25,8 @@ const S = { cat: "", q: "", orden: "rel", sub: "", subDe: "" };
 const pos = (im) => { const x = im?.x ?? 50, y = im?.y ?? 50, z = im?.z ?? 1; return `object-position:${x}% ${y}%;transform:scale(${z});transform-origin:${x}% ${y}%`; };
 const okImg = (s) => typeof s === "string" && /^data:image\/(jpeg|png|webp);base64,/.test(s);
 const fotos = new Map(); // id -> Promise<dataURL|null>
-function fotoGrande(id) {
-  if (!fotos.has(id)) fotos.set(id, getDoc(doc(db, "fotos", id)).then((d) => { const s = d.data()?.data; return okImg(s) ? s : null; }).catch(() => null));
+function fotoGrande(id, docId = id) {
+  if (!fotos.has(id)) fotos.set(id, getDoc(doc(db, "fotos", docId)).then((d) => { const s = d.data()?.data; return okImg(s) ? s : null; }).catch(() => null));
   return fotos.get(id);
 }
 // Primero se ve la miniatura borrosa y, cuando la tarjeta aparece en pantalla, se carga la foto grande.
@@ -52,7 +52,8 @@ const ts = (p) => { const a = p.actualizado; const n = a?.seconds ?? (a?.toMilli
 onSnapshot(collection(db, "catalogo"), (snap) => {
   // Las fotos de categorías que sube la app vienen como "_cat-<nombre>"; el resto son productos.
   fotosCat = new Map(snap.docs.filter((d) => d.id.startsWith("_cat-") && /^data:image\/(jpeg|png|webp);base64,/.test(d.data()?.data || "")).map((d) => [d.id.slice(5), d.data()]));
-  productos = snap.docs.filter((d) => !d.id.startsWith("_cat-")).map((d) => ({ id: d.id, ...d.data() })).filter((p) => (p.variantes || []).length);
+  aplicarWeb(snap.docs.find((d) => d.id === "_web")?.data() || null);
+  productos = snap.docs.filter((d) => !d.id.startsWith("_")).map((d) => ({ id: d.id, ...d.data() })).filter((p) => (p.variantes || []).length);
   cargado = true;
   pintarCats(); pintarChips(); pintarGrilla(); pintarCarro();
 }, () => {
@@ -81,7 +82,7 @@ function abrirPieza(nombre) {
   $("q").value = $("qCab").value = pal; S.q = pal; S.cat = ""; pintarChips(); pintarGrilla();
   $("productos").scrollIntoView();
 }
-const P = CONFIG.portada || {};
+let P = { ...(CONFIG.portada || {}) };
 function pintarPortada() {
   $("hEtq").textContent = P.etiqueta || ""; $("hTit").textContent = P.titulo || "Vale Latidos";
   $("hBtn").firstChild.textContent = (P.boton || "Explorar colección") + " ";
@@ -103,12 +104,14 @@ function pintarPortada() {
     lz.classList.add("zoom");
     setTimeout(() => { abrirPieza(P.producto || P.nombre); setTimeout(() => lz.classList.remove("zoom"), 400); }, quieto ? 0 : 520);
   };
+  zona.hidden = !(P.producto || P.nombre);
   encuadrarPortada();
-  new ResizeObserver(encuadrarPortada).observe($("hMedia"));
 }
+new ResizeObserver(() => encuadrarPortada()).observe($("hMedia"));
+$("hImg").addEventListener("load", () => encuadrarPortada());
 // La foto cubre la portada sin deformarse y siempre deja a la vista la pieza
 function encuadrarPortada() {
-  const box = $("hMedia"), lz = $("hLienzo"), W = 1344, H = 756;
+  const box = $("hMedia"), lz = $("hLienzo"), W = $("hImg").naturalWidth || 1344, H = $("hImg").naturalHeight || 756;
   const bw = box.clientWidth, bh = box.clientHeight; if (!bw || !bh) return;
   const k = Math.max(bw / W, bh / H), iw = W * k, ih = H * k;
   const fx = (P.foco?.x ?? 64) / 100, fy = (P.foco?.y ?? 55) / 100;
@@ -117,8 +120,8 @@ function encuadrarPortada() {
 }
 
 /* ---------------- Hecho por Vale (colección de piezas de tela) ---------------- */
-const CR = CONFIG.creaciones || {};
-const PZ = (CR.piezas || []).filter((p) => p.foto);
+let CR = { ...(CONFIG.creaciones || {}) };
+let PZ = (CR.piezas || []).filter((p) => p.foto);
 function pintarCreaciones() {
   $("crEtq").textContent = CR.etiqueta || ""; $("tCr").textContent = CR.titulo || "Creaciones del Autor";
   $("crLead").textContent = CR.lead || ""; $("crTexto").textContent = CR.texto || "";
@@ -137,6 +140,51 @@ $("crGaleria").onclick = (e) => {
   const b = e.target.closest("[data-pz]"); if (!b) return;
   const c = PZ[+b.dataset.pz]; if (c.nombre) abrirPieza(c.producto || c.nombre);
 };
+
+/* ---------------- Portada y Creaciones que Vale cambia desde la app ---------------- */
+// La app guarda textos en catalogo/_web y fotos en fotos/_web-hero y fotos/_web-p0..p2.
+// Si no hay nada guardado, se usa lo de config.js. Los lugares y el diseño no cambian.
+const BASE_P = { ...(CONFIG.portada || {}) }, BASE_CR = JSON.parse(JSON.stringify(CONFIG.creaciones || {}));
+let webClave = "sin-cargar";
+function fotoWeb(id, version) {
+  if (!version) return Promise.resolve(null);
+  return fotoGrande(`${id}?${version}`, id);
+}
+async function aplicarWeb(d) {
+  const clave = d ? JSON.stringify({ ...d, actualizado: null }) : "";
+  if (clave === webClave) return; webClave = clave;
+  const p = d?.portada || {}, c = d?.creaciones || {}, txt = (x, def) => (typeof x === "string" ? x : def);
+  const nP = { ...BASE_P };
+  if (d) {
+    for (const k of ["etiqueta", "titulo", "texto"]) nP[k] = txt(p[k], BASE_P[k]);
+    if (typeof p.producto === "string") { nP.producto = p.producto; nP.nombre = p.producto; }
+    if (p.punto && isFinite(p.punto.x) && isFinite(p.punto.y)) {
+      const w = BASE_P.zona?.w ?? 27.5, h = BASE_P.zona?.h ?? 28;
+      nP.zona = { x: p.punto.x - w / 2, y: p.punto.y - h / 2, w, h }; nP.foco = { x: p.punto.x, y: p.punto.y };
+    }
+  }
+  const nCR = JSON.parse(JSON.stringify(BASE_CR));
+  if (d) {
+    for (const k of ["etiqueta", "titulo", "lead", "texto"]) nCR[k] = txt(c[k], BASE_CR[k]);
+    if (Array.isArray(c.puntos)) nCR.puntos = c.puntos.map(String).filter((t) => t.trim());
+    (nCR.piezas || []).forEach((z, i) => {
+      const g = c.piezas?.[i]; if (!g) return;
+      for (const k of ["titulo", "detalle", "sello"]) z[k] = txt(g[k], z[k]);
+      if (typeof g.producto === "string") { z.producto = g.producto; z.nombre = g.producto; }
+    });
+  }
+  const [hero, ...pz] = await Promise.all([fotoWeb("_web-hero", p.foto), ...(nCR.piezas || []).map((_, i) => fotoWeb(`_web-p${i}`, c.piezas?.[i]?.foto))]);
+  if (clave !== webClave) return;
+  if (hero) { nP.foto = hero; nP.alt = nP.producto ? `Foto de ${nP.producto}` : "Pieza de Vale Latidos"; }
+  pz.forEach((f, i) => { if (f) nCR.piezas[i].foto = f; });
+  P = nP; CR = nCR; PZ = (CR.piezas || []).filter((x) => x.foto);
+  pintarPortada(); pintarCreaciones(); listaWeb();
+}
+// Mientras llega lo de la app, la portada y Creaciones esperan (como mucho 1,5 s) para no mostrar la versión vieja un instante.
+let webLista = false;
+function listaWeb() { if (webLista) return; webLista = true; document.body.classList.remove("web-espera"); }
+document.body.classList.add("web-espera");
+setTimeout(listaWeb, 1500);
 
 /* ---------------- Categorías ---------------- */
 function categorias() {
