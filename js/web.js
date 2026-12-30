@@ -379,7 +379,10 @@ $("orden").onchange = () => { S.orden = $("orden").value; pintarGrilla(); };
 let tQc = 0;
 $("qCab").addEventListener("input", () => { clearTimeout(tQc); tQc = setTimeout(() => { $("q").value = $("qCab").value; S.q = $("qCab").value; pintarGrilla(); }, 150); });
 // Buscador de la barra: siempre visible. Enter o la lupa llevan a los resultados.
-function irABuscar() { $("sugs").hidden = true; $("qCab").blur(); $("productos").scrollIntoView(); }
+// Ver los resultados: busca en todo el catálogo (saca la categoría o el tipo que estuviera elegido).
+function irABuscar() {
+  clearTimeout(tQc); S.cat = ""; S.sub = ""; S.q = $("qCab").value; $("q").value = S.q; pintarChips(); pintarGrilla();
+  $("sugs").hidden = true; $("qCab").blur(); $("productos").scrollIntoView(); }
 $("buscaIr").onclick = irABuscar;
 // Celular: solo la lupa. Lleva al buscador del catálogo.
 $("btnLupa").onclick = () => { $("productos").scrollIntoView(); setTimeout(() => $("q").focus({ preventScroll: true }), 350); };
