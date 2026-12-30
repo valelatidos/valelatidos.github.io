@@ -15,8 +15,8 @@ export const CONFIG = {
   // Portada a todo el ancho: texto a la izquierda y la pieza destacada a la derecha.
   portada: {
     etiqueta: "HECHO A MANO · EDICIÓN LIMITADA",
-    titulo: "Piezas textiles que acompañan tu cotidiano.",
-    texto: "Neceseres, cartucheras, bolsos y mochilas que Vale diseña y confecciona en Villa Ocampo, Santa Fe.",
+    titulo: "Diseñado y cosido a mano, pieza por pieza.",
+    texto: "Ilustraciones propias estampadas en lona de algodón, confeccionadas por Vale en Villa Ocampo, Santa Fe.",
     boton: "Explorar colección",
     boton2: "Ver catálogo",
     // Foto de fondo de la portada (horizontal, 1344 x 756) y la pieza que se compra al tocarla.
